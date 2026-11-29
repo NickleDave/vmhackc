@@ -1,6 +1,7 @@
 #ifndef CODEWRITER_H
 #define CODEWRITER_H
 
+#include "parser.h"
 #include "string_array.h"
 
 
