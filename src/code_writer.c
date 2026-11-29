@@ -15,7 +15,7 @@
                         "    A=A-1\n"
 /* Start of template for binary operators: add, sub, and, or */
 #define POP_TWO_VALS    POP_ONE_VAL     \
-                        "    D=M\n"     \ 
+                        "    D=M\n"     \
                         "    A=A-1\n"
 /* End of template for binary operators: add, sub*/
 #define PUSHBINARY      "    M=D\n"     \
@@ -23,19 +23,19 @@
                         "    @SP\n"     \
                         "    M=D+1\n"
 /* Start of template for binary logic operators: eq, gt, lt */
-#define STARTLOGIC      "    @SP\n" \
-                        "    M=M-1\n" \
-                        "    A=M\n" \
-                        "    D=M\n" \
-                        "    @SP\n" \
-                        "    M=M-1\n" \
-                        "    A=M\n" \
+#define STARTLOGIC      "    @SP\n"     \
+                        "    M=M-1\n"   \
+                        "    A=M\n"     \
+                        "    D=M\n"     \
+                        "    @SP\n"     \
+                        "    M=M-1\n"   \
+                        "    A=M\n"     \
                         "    D=M-D\n"
 /* End of template for binary logic operators: eq, gt, lt */
-#define ENDLOGIC        "    @SP\n" \
-                        "    A=M\n" \
-                        "    M=D\n" \
-                        "    @SP\n" \
+#define ENDLOGIC        "    @SP\n"     \
+                        "    A=M\n"     \
+                        "    M=D\n"     \
+                        "    @SP\n"     \
                         "    M=M+1\n"
 
 
