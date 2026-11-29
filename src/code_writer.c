@@ -73,19 +73,19 @@ void write_neg(CodeWriter* writer_ptr) {
 void write_eq(CodeWriter* writer_ptr) {
     char* str = sprintf(
         STARTLOGIC
-        "    @ISEQUAL_%s\n"
+        "    @ISEQUAL_%d\n"
         "    D;JEQ\n"
-        "    @ISNOTEQUAL_%s\n",
+        "    @ISNOTEQUAL_%d\n",
         "    0;JMP\n"
         "(ISEQUAL_%s)\n"
         "    D=-1\n"
-        "    @EQUALEND_%s\n"
+        "    @EQUALEND_%d\n"
         "    0;JMP\n"
-        "(ISNOTEQUAL_%s)\n"
+        "(ISNOTEQUAL_%d)\n"
         "    D=0\n"
-        "    @EQUALAND_%s\n"
+        "    @EQUALAND_%d\n"
         "    0;JMP\n"
-        "(EQUALEND_%s)\n"
+        "(EQUALEND_%d)\n"
         ENDLOGIC,
         writer_ptr->jump_counter,
         writer_ptr->jump_counter,
@@ -101,19 +101,19 @@ void write_eq(CodeWriter* writer_ptr) {
 void write_gt(CodeWriter* writer_ptr) {
     char* str = sprintf(
         STARTLOGIC
-        "    @ISGT_%s\n"
+        "    @ISGT_%d\n"
         "    D;JGT\n"
-        "    @ISNOTGT_%s\n",
+        "    @ISNOTGT_%d\n",
         "    0;JMP\n"
-        "(ISGT_%s)\n"
+        "(ISGT_%d)\n"
         "    D=-1\n"
-        "    @EQUALEND_%s\n"
+        "    @EQUALEND_%d\n"
         "    0;JMP\n"
-        "(ISNOTGT_%s)\n"
+        "(ISNOTGT_%d)\n"
         "    D=0\n"
-        "    @EQUALEND_%s\n"
+        "    @EQUALEND_%d\n"
         "    0;JMP\n"
-        "(EQUALEND_%s)\n"
+        "(EQUALEND_%d)\n"
         ENDLOGIC,
         writer_ptr->jump_counter,
         writer_ptr->jump_counter,
@@ -129,19 +129,19 @@ void write_gt(CodeWriter* writer_ptr) {
 void write_lt(CodeWriter* writer_ptr) {
     char* str = sprintf(
         STARTLOGIC
-        "    @ISLT_%s\n"
+        "    @ISLT_%d\n"
         "    D;JLT\n"
-        "    @ISNOTLT_%s\n",
+        "    @ISNOTLT_%d\n",
         "    0;JMP\n"
-        "(ISLT_%s)\n"
+        "(ISLT_%d)\n"
         "    D=-1\n"
-        "    @EQUALEND_%s\n"
+        "    @EQUALEND_%d\n"
         "    0;JMP\n"
-        "(ISNOTLT_%s)\n"
+        "(ISNOTLT_%d)\n"
         "    D=0\n"
-        "    @EQUALEND_%s\n"
+        "    @EQUALEND_%d\n"
         "    0;JMP\n"
-        "(EQUALEND_%s)\n"
+        "(EQUALEND_%d)\n"
         ENDLOGIC,
         writer_ptr->jump_counter,
         writer_ptr->jump_counter,
