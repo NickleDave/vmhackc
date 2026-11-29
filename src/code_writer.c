@@ -1,10 +1,210 @@
+#define _GNU_SOURCE  // for asprintf
+
 #include <errno.h>
 
 #include "code_writer.h"
+#include "parser.h"
 #include "string_array.h"
 
 
-/* ---- new / free CodeWriter ------------------------------------------------------ */
+/* ---- CodeWriter helper functions that emit assembly snippets --------------------- */
+/* "Templates" used by arithmetic helper functions to make them more DRY */
+/* Start of template for unary operators: neg, not*/
+#define POP_ONE_VAL     "    @SP\n"     \
+                        "    A=M\n"     \
+                        "    A=A-1\n"
+/* Start of template for binary operators: add, sub, and, or */
+#define POP_TWO_VALS    POP_ONE_VAL     \
+                        "    D=M\n"     \ 
+                        "    A=A-1\n"
+/* End of template for binary operators: add, sub*/
+#define PUSHBINARY      "    M=D\n"     \
+                        "    D=A\n"     \
+                        "    @SP\n"     \
+                        "    M=D+1\n"
+/* Start of template for binary logic operators: eq, gt, lt */
+#define STARTLOGIC      "    @SP\n" \
+                        "    M=M-1\n" \
+                        "    A=M\n" \
+                        "    D=M\n" \
+                        "    @SP\n" \
+                        "    M=M-1\n" \
+                        "    A=M\n" \
+                        "    D=M-D\n"
+/* End of template for binary logic operators: eq, gt, lt */
+#define ENDLOGIC        "    @SP\n" \
+                        "    A=M\n" \
+                        "    M=D\n" \
+                        "    @SP\n" \
+                        "    M=M+1\n"
+
+
+/* Arithmetic and logic commands */
+void write_add(CodeWriter* writer_ptr) {
+    string_array_push(
+        writer_ptr->lines,
+        POP_TWO_VALS
+        "    D=D+M\n"
+        PUSHBINARY
+    );
+}
+
+
+void write_sub(CodeWriter* writer_ptr) {
+    string_array_push(
+        writer_ptr->lines,
+        POP_TWO_VALS
+        "    D=M-D\n"
+        PUSHBINARY
+    );
+}
+
+
+void write_neg(CodeWriter* writer_ptr) {
+    string_array_push(
+        writer_ptr->lines,
+        POP_ONE_VAL
+        "    D=-M\n"
+        "    M=D\n"
+    );
+}
+
+
+void write_eq(CodeWriter* writer_ptr) {
+    char* str = sprintf(
+        STARTLOGIC
+        "    @ISEQUAL_%s\n"
+        "    D;JEQ\n"
+        "    @ISNOTEQUAL_%s\n",
+        "    0;JMP\n"
+        "(ISEQUAL_%s)\n"
+        "    D=-1\n"
+        "    @EQUALEND_%s\n"
+        "    0;JMP\n"
+        "(ISNOTEQUAL_%s)\n"
+        "    D=0\n"
+        "    @EQUALAND_%s\n"
+        "    0;JMP\n"
+        "(EQUALEND_%s)\n"
+        ENDLOGIC,
+        writer_ptr->jump_counter,
+        writer_ptr->jump_counter,
+        writer_ptr->jump_counter,
+        writer_ptr->jump_counter,
+        writer_ptr->jump_counter
+    );
+    writer_ptr->jump_counter += 1;
+    string_array_push(writer_ptr->lines, str);
+}
+
+
+void write_gt(CodeWriter* writer_ptr) {
+    char* str = sprintf(
+        STARTLOGIC
+        "    @ISGT_%s\n"
+        "    D;JGT\n"
+        "    @ISNOTGT_%s\n",
+        "    0;JMP\n"
+        "(ISGT_%s)\n"
+        "    D=-1\n"
+        "    @EQUALEND_%s\n"
+        "    0;JMP\n"
+        "(ISNOTGT_%s)\n"
+        "    D=0\n"
+        "    @EQUALEND_%s\n"
+        "    0;JMP\n"
+        "(EQUALEND_%s)\n"
+        ENDLOGIC,
+        writer_ptr->jump_counter,
+        writer_ptr->jump_counter,
+        writer_ptr->jump_counter,
+        writer_ptr->jump_counter,
+        writer_ptr->jump_counter
+    );
+    writer_ptr->jump_counter += 1;
+    string_array_push(writer_ptr->lines, str);
+}
+
+
+void write_lt(CodeWriter* writer_ptr) {
+    char* str = sprintf(
+        STARTLOGIC
+        "    @ISLT_%s\n"
+        "    D;JLT\n"
+        "    @ISNOTLT_%s\n",
+        "    0;JMP\n"
+        "(ISLT_%s)\n"
+        "    D=-1\n"
+        "    @EQUALEND_%s\n"
+        "    0;JMP\n"
+        "(ISNOTLT_%s)\n"
+        "    D=0\n"
+        "    @EQUALEND_%s\n"
+        "    0;JMP\n"
+        "(EQUALEND_%s)\n"
+        ENDLOGIC,
+        writer_ptr->jump_counter,
+        writer_ptr->jump_counter,
+        writer_ptr->jump_counter,
+        writer_ptr->jump_counter,
+        writer_ptr->jump_counter
+    );
+    writer_ptr->jump_counter += 1;
+    string_array_push(writer_ptr->lines, str);
+}
+
+
+void write_and(CodeWriter* writer_ptr) {
+    string_array_push(
+        writer_ptr->lines,
+        POP_TWO_VALS
+        "    D=M&D\n"
+        PUSHBINARY
+    );
+}
+
+
+void write_or(CodeWriter* writer_ptr) {
+    string_array_push(
+        writer_ptr->lines,
+        POP_TWO_VALS
+        "    D=M|D\n"
+        PUSHBINARY
+    );
+}
+
+
+void write_not(CodeWriter* writer_ptr) {
+    string_array_push(
+        writer_ptr->lines,
+        POP_ONE_VAL
+        "    D=!M\n"
+        "    M=D\n"
+    );
+}
+
+
+/* "Templates" used by memory access helper functions to make them more DRY */
+#define PUSH            "    @SP\n"     \
+                        "    A=M\n"     \
+                        "    M=D\n"     \
+                        "    @SP\n"     \
+                        "    M=M+1\n"
+
+
+/* Memory access commands */
+void write_push_constant(CodeWriter* writer_ptr, int constant) {
+    char* str = asprintf(
+        "    @%d\n"
+        "    D=A\n"
+        PUSH,
+        constant
+    );
+    string_array_push(writer_ptr->lines, str);
+}
+
+/* ---- CodeWriter public interface ---- */
+/* new / free CodeWriter */
 CodeWriter* new_code_writer() {
     CodeWriter* writer_ptr = malloc(sizeof(CodeWriter));
     if (! writer_ptr) {
@@ -22,66 +222,20 @@ CodeWriter* new_code_writer() {
     return writer_ptr;
 }
 
-void code_writer_set_file_name(CodeWriter* writer_ptr, const char* filename) {
-    
-}
-
 
 void free_code_writer(CodeWriter* writer_ptr) {
     free_string_array(writer_ptr->lines);
-    free(writer_ptr);    
+    free(writer_ptr);
 }
 
+// unclear if I need this? in the Python implementation I use `function_name`
+// not `filename`, but I think filename is what they wanted us to use instead
+void code_writer_set_file_name(CodeWriter* writer_ptr, const char* filename) {
 
-/* ---- functions to write code ------------------------------------------------------- */
-/* Both `add` and `sub` start with these commands */
-#define POP_ONE_VAL     "    @SP\n"     \
-                        "    A=M\n"     \
-                        "    A=A-1\n"
-
-#define POP_TWO_VALS    POP_ONE_VAL     \
-                        "    D=M\n"     \ 
-                        "    A=A-1\n"
-
-#define PUSHADDSUB      "    M=D\n"     \
-                        "    D=A\n"     \
-                        "    @SP\n"     \
-                        "    M=D+1\n"
-
-
-void write_add(CodeWriter* writer_ptr) {
-    string_array_push(
-        writer_ptr->lines,
-        POP_TWO_VALS
-        "    D=D+M\n"
-        PUSHADDSUB
-    );
-}
-
-
-void write_sub(CodeWriter* writer_ptr) {
-    string_array_push(
-        writer_ptr->lines,
-        POP_TWO_VALS
-        "    D=M-D\n"
-        PUSHADDSUB
-    );
-}
-
-
-void write_neg(CodeWriter* writer_ptr) {
-    string_array_push(
-        writer_ptr->lines,
-        POP_ONE_VAL
-        "    D=-M\n"
-        "    M=D\n"
-    );
 }
 
 
 void write_arithmetic(CodeWriter* writer_ptr, char* command) {
-    // TODO: can I apply some DRY to these helper functions
-    // or is each unique? Look at other ppl's implementations again
     if (strcmp(command, "add") == 0) {
         write_add(writer_ptr);
     } else if (strcmp(command, "sub") == 0 ) {
@@ -100,5 +254,24 @@ void write_arithmetic(CodeWriter* writer_ptr, char* command) {
         write_or(writer_ptr);
     } else if (strcmp(command, "not") == 0) {
         write_not(writer_ptr);
+    }
+}
+
+
+void write_push_pop(CodeWriter* writer_ptr, CommandType command_type, char* segment, int index) {
+    switch (command_type) {
+        case C_PUSH:
+            if (strcmp(segment, "constant")==0) {
+                write_push_constant(writer_ptr, index);
+            } else {
+                fprintf(
+                    stderr,
+                    "write_push_pop: unrecognized segment: %s\n",
+                    segment
+                );
+                exit(EXIT_FAILURE);
+            }
+        case C_POP:
+            // do nothing
     }
 }
