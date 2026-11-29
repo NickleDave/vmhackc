@@ -19,7 +19,8 @@ int translate(const char** vm_file_paths, int num_vm_paths, const char* out_path
                 case C_ARITHMETIC:
                     write_arithmetic(writer_ptr, parsed_line.arg1);
                 case C_PUSH:
-                    // start with `push constant x`
+                case C_POP:
+                    write_push_pop(writer_ptr, parsed_line.command_type, parsed_line.arg1, parsed_line.arg2);
             }
         }
         free_parser(parser_ptr);
