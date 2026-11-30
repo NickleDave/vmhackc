@@ -38,6 +38,54 @@
                         "    @SP\n"     \
                         "    M=M+1\n"
 
+#define EQ              STARTLOGIC      \
+                        "    @ISEQUAL_%d\n"\
+                        "    D;JEQ\n"   \
+                        "    @ISNOTEQUAL_%d\n"\
+                        "    0;JMP\n"   \
+                        "(ISEQUAL_%d)\n"\
+                        "    D=-1\n"    \
+                        "    @EQUALEND_%d\n"\
+                        "    0;JMP\n"   \
+                        "(ISNOTEQUAL_%d)\n"\
+                        "    D=0\n"     \
+                        "    @EQUALAND_%d\n"\
+                        "    0;JMP\n"   \
+                        "(EQUALEND_%d)\n"\
+                        ENDLOGIC
+
+#define GT              STARTLOGIC      \
+                        "    @ISGT_%d\n"\
+                        "    D;JGT\n"   \
+                        "    @ISNOTGT_%d\n"\
+                        "    0;JMP\n"   \
+                        "(ISGT_%d)\n"   \
+                        "    D=-1\n"    \
+                        "    @EQUALEND_%d\n"\
+                        "    0;JMP\n"   \
+                        "(ISNOTGT_%d)\n"\
+                        "    D=0\n"     \
+                        "    @EQUALEND_%d\n"\
+                        "    0;JMP\n"   \
+                        "(EQUALEND_%d)\n"\
+                        ENDLOGIC
+
+#define LT              STARTLOGIC      \
+                        "    @ISLT_%d\n"\
+                        "    D;JLT\n"   \
+                        "    @ISNOTLT_%d\n"\
+                        "    0;JMP\n"   \
+                        "(ISLT_%d)\n"   \
+                        "    D=-1\n"    \
+                        "    @EQUALEND_%d\n"\
+                        "    0;JMP\n"   \
+                        "(ISNOTLT_%d)\n"\
+                        "    D=0\n"     \
+                        "    @EQUALEND_%d\n"\
+                        "    0;JMP\n"   \
+                        "(EQUALEND_%d)\n"\
+                        ENDLOGIC
+
 
 /* Arithmetic and logic commands */
 void write_add(CodeWriter* writer_ptr) {
