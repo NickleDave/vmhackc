@@ -119,22 +119,12 @@ void write_neg(CodeWriter* writer_ptr) {
 
 
 void write_eq(CodeWriter* writer_ptr) {
-    char* str = sprintf(
-        STARTLOGIC
-        "    @ISEQUAL_%d\n"
-        "    D;JEQ\n"
-        "    @ISNOTEQUAL_%d\n",
-        "    0;JMP\n"
-        "(ISEQUAL_%s)\n"
-        "    D=-1\n"
-        "    @EQUALEND_%d\n"
-        "    0;JMP\n"
-        "(ISNOTEQUAL_%d)\n"
-        "    D=0\n"
-        "    @EQUALAND_%d\n"
-        "    0;JMP\n"
-        "(EQUALEND_%d)\n"
-        ENDLOGIC,
+    char* str;
+    asprintf(
+        &str,
+        EQ,
+        writer_ptr->jump_counter,
+        writer_ptr->jump_counter,
         writer_ptr->jump_counter,
         writer_ptr->jump_counter,
         writer_ptr->jump_counter,
@@ -147,22 +137,12 @@ void write_eq(CodeWriter* writer_ptr) {
 
 
 void write_gt(CodeWriter* writer_ptr) {
-    char* str = sprintf(
-        STARTLOGIC
-        "    @ISGT_%d\n"
-        "    D;JGT\n"
-        "    @ISNOTGT_%d\n",
-        "    0;JMP\n"
-        "(ISGT_%d)\n"
-        "    D=-1\n"
-        "    @EQUALEND_%d\n"
-        "    0;JMP\n"
-        "(ISNOTGT_%d)\n"
-        "    D=0\n"
-        "    @EQUALEND_%d\n"
-        "    0;JMP\n"
-        "(EQUALEND_%d)\n"
-        ENDLOGIC,
+    char* str;
+    asprintf(
+        &str,
+        GT,
+        writer_ptr->jump_counter,
+        writer_ptr->jump_counter,
         writer_ptr->jump_counter,
         writer_ptr->jump_counter,
         writer_ptr->jump_counter,
@@ -175,22 +155,12 @@ void write_gt(CodeWriter* writer_ptr) {
 
 
 void write_lt(CodeWriter* writer_ptr) {
-    char* str = sprintf(
-        STARTLOGIC
-        "    @ISLT_%d\n"
-        "    D;JLT\n"
-        "    @ISNOTLT_%d\n",
-        "    0;JMP\n"
-        "(ISLT_%d)\n"
-        "    D=-1\n"
-        "    @EQUALEND_%d\n"
-        "    0;JMP\n"
-        "(ISNOTLT_%d)\n"
-        "    D=0\n"
-        "    @EQUALEND_%d\n"
-        "    0;JMP\n"
-        "(EQUALEND_%d)\n"
-        ENDLOGIC,
+    char* str;
+    asprintf(
+        &str,
+        LT,
+        writer_ptr->jump_counter,
+        writer_ptr->jump_counter,
         writer_ptr->jump_counter,
         writer_ptr->jump_counter,
         writer_ptr->jump_counter,
@@ -242,7 +212,9 @@ void write_not(CodeWriter* writer_ptr) {
 
 /* Memory access commands */
 void write_push_constant(CodeWriter* writer_ptr, int constant) {
-    char* str = asprintf(
+    char* str;
+    asprintf(
+        &str,
         "    @%d\n"
         "    D=A\n"
         PUSH,
