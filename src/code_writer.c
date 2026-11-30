@@ -229,6 +229,7 @@ CodeWriter* new_code_writer() {
     CodeWriter* writer_ptr = malloc(sizeof(CodeWriter));
     if (! writer_ptr) {
         fprintf(
+            stderr,
             "new_code_writer: failed to allocate CodeWriter pointer:\n%s\n",
             strerror(errno)
         );
