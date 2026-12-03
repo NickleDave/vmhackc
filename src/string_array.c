@@ -7,6 +7,7 @@ StringArray* new_string_array(void) {
     StringArray* arr = malloc(sizeof(StringArray));
     if (! arr) {
         fprintf(
+            stderr,
             "new_string_array: failed to allocate StringArray pointer:\n%s\n",
             strerror(errno)
         );
@@ -15,6 +16,7 @@ StringArray* new_string_array(void) {
     arr->strings = malloc(sizeof(char *));
     if (! arr->strings) {
         fprintf(
+            stderr,
             "new_string_array: failed to allocate `char* strings`:\n%s\n",
             strerror(errno)
         );
@@ -31,6 +33,7 @@ void string_array_push(StringArray *arr, const char *str) {
         char **temp = realloc(arr->strings, new_cap * sizeof(char *));
         if (! temp) {
             fprintf(
+                stderr,
                 "string_array_push: failed to reallocate:\n%s\n",
                 strerror(errno)
             );
@@ -43,6 +46,7 @@ void string_array_push(StringArray *arr, const char *str) {
     arr->strings[arr->count] = malloc(strlen(str) + 1);
     if (! arr->strings[arr->count]) {
         fprintf(
+            stderr,
             "string_array_push: failed to allocate string:\n%s\n",
             strerror(errno)
         );
