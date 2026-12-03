@@ -5,7 +5,7 @@
 #include "parser.h"
 
 
-int translate(const char** vm_file_paths, int num_vm_paths, const char* out_path) {
+int translate(char** vm_file_paths, int num_vm_paths, const char* out_path) {
 
     CodeWriter* writer_ptr = new_code_writer();
 
