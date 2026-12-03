@@ -30,6 +30,7 @@ int translate(char** vm_file_paths, int num_vm_paths, const char* out_path) {
     FILE* out_fp = fopen(out_path, "w");
     if (out_fp == NULL) {
         fprintf(
+            stderr,
             "assemble: error opening `out_path`:\n%s\n%s\n",
             out_path,
             strerror(errno)
