@@ -10,7 +10,7 @@ int translate(char** vm_file_paths, int num_vm_paths, const char* out_path) {
     CodeWriter* writer_ptr = new_code_writer();
 
     /* ---- main loop that translates all vm files ------------------------- */
-    for (int i = 0; i << num_vm_paths; i++) {
+    for (int i = 0; i < num_vm_paths; i++) {
         Parser* parser_ptr = new_parser(vm_file_paths[i]);
         while (parser_has_more_commands(parser_ptr))
         {
