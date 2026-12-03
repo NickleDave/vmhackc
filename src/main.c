@@ -1,3 +1,5 @@
+#define _GNU_SOURCE  // for asprintf
+
 #include <glob.h>
 #include <libgen.h>
 #include <stdbool.h>
@@ -5,6 +7,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
+
+#include "translate.h"
 
 
 int isdir(const char* path) {
@@ -28,7 +32,7 @@ int is_regular_file(const char *path) {
 int has_vm_extension(const char *path) {
     // `strrchr` function (note two `r`s) to find *last* occurrence of '.'
     const char *dot = strrchr(path, '.');
-    // Esnure a dot exists and is not the first character (e.g. '.gitignore')
+    // Ensure a dot exists and is not the first character (e.g. '.gitignore')
     if (!dot || dot == path) {
         return 0;
     }
@@ -37,6 +41,7 @@ int has_vm_extension(const char *path) {
 
 
 char* VM_EXT = "*.vm";
+char* ASM_EXT = ".asm";
 
 
 int main(int argc, char* argv[]) {
@@ -96,13 +101,9 @@ int main(int argc, char* argv[]) {
         num_vm_paths = glob_struct.gl_pathc;
 
         // ---- construct `out_path` --------------------------------------------------------------------
-        // as: in_path / in_path_basename + ".vm": e.g., `./tests/data/Fib/" -> "./tests/data/Fib/Fib.vm"
-        char* in_path_basename = basename(in_path_copy);
-        int basename_len = strlen(in_path_basename);
-        out_path = malloc(in_path_len + basename_len + strlen(VM_EXT));
+        // as: in_path / in_path_basename + ".vm": e.g., `./tests/data/Fib/" -> "./tests/data/Fib/Fib.asm"
         strcpy(out_path, in_path);
-        strcat(out_path, in_path_basename);
-        strcat(out_path, VM_EXT);
+        strcat(out_path, ASM_EXT);
     } else {  // ---- if `in_path` is not a dir, but a file ---------------------------------------------
         if (! is_regular_file(in_path)) {
             fprintf(stderr, "Path not found or is not a regular file: %s\n", in_path);
@@ -117,9 +118,20 @@ int main(int argc, char* argv[]) {
         num_vm_paths = 1;
 
         // ---- construct `out_path` --------------------------------------------------------------------
-        out_path = malloc(in_path_len + strlen(VM_EXT));
-        strcpy(out_path, basename(in_path_copy));
-        strcat(out_path, VM_EXT);
+        char* name_without_ext = basename(strdup(in_path));
+        // we already checked above this is a path that ends with '.vm'
+        // so we can just go ahead and find the dot to remove the extension
+        char* dot = strrchr(name_without_ext, '.');
+        *dot = '\0';
+        char* out_path;
+        int c;
+        c = asprintf(
+            &out_path,
+            "%s%s%s",
+            dirname(strdup(in_path)),
+            name_without_ext,
+            ASM_EXT
+        );
     }
 
     if (verbose) {
@@ -130,6 +142,7 @@ int main(int argc, char* argv[]) {
     }
 
     printf("Translating %d .vm files\n", num_vm_paths);
+    translate(vm_paths, num_vm_paths, out_path);
 
     // free all the things
     free(in_path_copy);
