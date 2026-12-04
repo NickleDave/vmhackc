@@ -124,7 +124,6 @@ int main(int argc, char* argv[]) {
         // so we can just go ahead and find the dot to remove the extension
         char* dot = strrchr(name_without_ext, '.');
         *dot = '\0';
-        char* out_path;
         c = asprintf(
             &out_path,
             "%s/%s%s",
