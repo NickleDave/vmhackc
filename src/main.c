@@ -64,6 +64,7 @@ int main(int argc, char* argv[]) {
    char** vm_paths;
    int num_vm_paths;
    char* out_path;
+   int c;
 
    // ---- if `in_path` is a directory ---------------------------------------------------------------
    if (isdir(in_path)) {
@@ -124,10 +125,9 @@ int main(int argc, char* argv[]) {
         char* dot = strrchr(name_without_ext, '.');
         *dot = '\0';
         char* out_path;
-        int c;
         c = asprintf(
             &out_path,
-            "%s%s%s",
+            "%s/%s%s",
             dirname(strdup(in_path)),
             name_without_ext,
             ASM_EXT
