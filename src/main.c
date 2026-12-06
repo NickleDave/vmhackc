@@ -147,4 +147,5 @@ int main(int argc, char* argv[]) {
     free(in_path_copy);
     free(vm_paths);
     
+    return EXIT_SUCCESS;
 }
