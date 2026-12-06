@@ -32,8 +32,8 @@ typedef struct {
 
 
 Parser* new_parser(const char* vm_file_path);
-void free_parser(Parser* parser_ptr);
-bool parser_has_more_commands(Parser* parser_ptr);
-ParsedLine parser_advance(Parser* parser_ptr);
+void free_parser(Parser *parser);
+bool parser_has_more_commands(Parser *parser);
+bool parser_advance(Parser *parser);
 
 #endif
