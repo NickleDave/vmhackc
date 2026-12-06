@@ -43,4 +43,5 @@ int translate(char** vm_file_paths, int num_vm_paths, const char* out_path) {
 
     free_code_writer(writer_ptr);
 
+    return 0;
 }
