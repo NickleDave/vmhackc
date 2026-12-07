@@ -1,9 +1,40 @@
+#include <ctype.h>
 #include <errno.h>
 #include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
 
 #include "parser.h"
+
+
+/**
+ * @brief: make a new ParsedLine instance
+ */
+ParsedLine *new_parsed_line(
+    CommandType command_type, const char* arg1, int arg2
+) {
+    ParsedLine *parsed_line = malloc(sizeof(ParsedLine));
+    if (! parsed_line) {
+        fprintf(
+            stderr,
+            "new_parsed_line: malloc error for ParsedLine"
+        );
+        exit(EXIT_FAILURE);
+    }
+    parsed_line->command_type = command_type;
+    parsed_line->arg1 = strdup(arg1);
+    parsed_line->arg2 = arg2;
+    return parsed_line;
+}
+
+
+/**
+ * @brief: free a ParsedLine instance
+ */
+void free_parsed_line(ParsedLine *parsed_line) {
+    free(parsed_line->arg1);
+    free(parsed_line);
+}
 
 
 /**
@@ -39,6 +70,8 @@ Parser* new_parser(const char *vm_file_path) {
         exit(EXIT_FAILURE);
     }
 
+    parser->current_command = NULL;
+and instead o
     return parser;
 }
 
@@ -60,6 +93,8 @@ bool parser_has_more_commands(Parser *parser) {
     return (feof(parser->file_pointer) == 0) ? true : false;
 }
 
+#define MAX_CURRENT_LINE_LENGTH 512
+#define MAX_WORDS 3
 
 /**
  * @brief: advances Parser by one line
@@ -67,12 +102,99 @@ bool parser_has_more_commands(Parser *parser) {
  * @return: bool
  */
 bool parser_advance(Parser *parser) {
-    char* line = NULL;
-    size_t len = 0;
-    ssize_t read;
-    read = getline(&line, &len, parser->file_pointer);
-    if (read == -1) {
-        fprintf(stderr, "parser_advance: -1 from getline\n");
-        exit(EXIT_FAILURE);
+    // Start by freeing the last line we parsed
+    free_parsed_line(parser->current_command);
+    parser->current_command = NULL;
+
+    // If we're at EOF then return false
+    // We need to do this here since we use `feof`, 
+    // and `feof` is a lagging indicator
+    if (! parser_has_more_commands(parser)) {
+        return false;
     }
+
+    char *current_line[MAX_CURRENT_LINE_LENGTH];
+    char *line_start_ptr;
+    char *line_end_ptr;
+
+    /* Iterate until a line that is not a comment and/or whitespace */
+    while (
+        (line_start_ptr = fgets(current_line, sizeof(current_line), parser->file_pointer))
+    ) {
+        parser->line_number++;
+
+        line_end_ptr = strstr(line_start_ptr, "//");
+
+        if (line_end_ptr) {
+            // strip comment
+            *line_end_ptr = '\0';
+        }
+
+        // if this was *just* a comment, go to next line
+        if (*line_start_ptr == '\0') continue;
+
+        /* Remove trailing whitespace */
+        line_end_ptr = line_start_ptr + strlen(line_start_ptr) - 1;
+        while (line_end_ptr > line_start_ptr && isspace(*line_end_ptr)) line_end_ptr--;
+    }
+
+    if (!line_start_ptr) return false;
+
+    char *words[MAX_WORDS];
+    int num_words = 1;
+    char *current_line_for_strtok = strdup(current_line);
+    char *word = strtok(current_line_for_strtok, " ");
+    words[0] = word;
+    while (word != NULL) {
+        word = strtok(NULL, " ");
+        num_words += 1;
+        if (num_words > MAX_WORDS) {
+            fprintf(
+                stderr,
+                "parser_advance: found more than %d words in current line:\n"
+                "%s\n"
+                ,
+                MAX_WORDS,
+                current_line
+            );
+            exit(EXIT_FAILURE);
+        }
+        words[num_words] = word;
+    }
+
+    char* verb = words[0];
+    if (
+        (strcmp(verb, "add") == 0) || 
+        (strcmp(verb, "sub") == 0) || 
+        (strcmp(verb, "gt") == 0) ||
+        (strcmp(verb, "lt") == 0) ||
+        (strcmp(verb, "and") == 0) ||
+        (strcmp(verb, "or") == 0) ||
+        (strcmp(verb, "neg") == 0) ||
+        (strcmp(verb, "not") == 0)
+    ) {
+        if (num_words > 1) {
+            fprintf(
+                stderr,
+                "parser_advance: VM command '%s' should have no arguments but had %d:\n"
+                "%s\n"
+                "in line %d of file:\n%s\n",
+                verb,
+                num_words -1,
+                current_line,
+                parser->line_number,
+                parser->vm_file_path
+            );
+            exit(EXIT_FAILURE);
+        }
+        parser->current_command = new_parsed_line(C_ARITHMETIC, verb, -1);
+        return true;
+    } elif (
+        (strcmp(verb, "push") == 0) ||
+        (strcmp(verb, "pull") == 0)
+    ) {
+        // FIXME: check if segment is valid? or do that in "write" section?
+    }
+
+    return false;
 }
