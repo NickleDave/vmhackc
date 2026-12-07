@@ -17,7 +17,7 @@ typedef enum {
 } CommandType;
 
 
-typedef struct {
+typedef struct ParsedLine {
     CommandType command_type;
     char* arg1;
     int arg2;
@@ -28,6 +28,7 @@ typedef struct {
     FILE* file_pointer;
     char* vm_file_path;
     int line_number;
+    ParsedLine *current_command;
 } Parser;
 
 
