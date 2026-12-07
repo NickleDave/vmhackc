@@ -11,10 +11,9 @@ int translate(char** vm_file_paths, int num_vm_paths, const char* out_path) {
 
     /* ---- main loop that translates all vm files ------------------------- */
     for (int i = 0; i < num_vm_paths; i++) {
-        Parser* parser_ptr = new_parser(vm_file_paths[i]);
-        while (parser_has_more_commands(parser_ptr))
+        Parser *parser = new_parser(vm_file_paths[i]);
+        while (parser_advance(parser))
         {
-            ParsedLine parsed_line = parser_advance(parser_ptr);
             switch (parsed_line.command_type) {
                 case C_ARITHMETIC:
                     write_arithmetic(writer_ptr, parsed_line.arg1);
@@ -23,7 +22,7 @@ int translate(char** vm_file_paths, int num_vm_paths, const char* out_path) {
                     write_push_pop(writer_ptr, parsed_line.command_type, parsed_line.arg1, parsed_line.arg2);
             }
         }
-        free_parser(parser_ptr);
+        free_parser(parser);
     }
 
     /* ---- save output file -------------------------------------------------- */
