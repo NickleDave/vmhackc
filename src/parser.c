@@ -71,7 +71,7 @@ Parser* new_parser(const char *vm_file_path) {
     }
 
     parser->current_command = NULL;
-and instead o
+
     return parser;
 }
 
@@ -103,7 +103,9 @@ bool parser_has_more_commands(Parser *parser) {
  */
 bool parser_advance(Parser *parser) {
     // Start by freeing the last line we parsed
-    free_parsed_line(parser->current_command);
+    if (parser->current_command != NULL) {
+        free_parsed_line(parser->current_command);
+    }
     parser->current_command = NULL;
 
     // If we're at EOF then return false
@@ -113,7 +115,7 @@ bool parser_advance(Parser *parser) {
         return false;
     }
 
-    char *current_line[MAX_CURRENT_LINE_LENGTH];
+    char current_line[MAX_CURRENT_LINE_LENGTH];
     char *line_start_ptr;
     char *line_end_ptr;
 
@@ -130,12 +132,16 @@ bool parser_advance(Parser *parser) {
             *line_end_ptr = '\0';
         }
 
-        // if this was *just* a comment, go to next line
+        // if this was *just* a comment or whitespace, go to next line
         if (*line_start_ptr == '\0') continue;
 
         /* Remove trailing whitespace */
         line_end_ptr = line_start_ptr + strlen(line_start_ptr) - 1;
         while (line_end_ptr > line_start_ptr && isspace(*line_end_ptr)) line_end_ptr--;
+        *(line_end_ptr + 1) = '\0';
+
+        strcpy(current_line, line_start_ptr);
+
     }
 
     if (!line_start_ptr) return false;
@@ -151,11 +157,13 @@ bool parser_advance(Parser *parser) {
         if (num_words > MAX_WORDS) {
             fprintf(
                 stderr,
-                "parser_advance: found more than %d words in current line:\n"
+                "parser_advance: VM command should have at most %d words but found more than %d:\n"
                 "%s\n"
-                ,
-                MAX_WORDS,
-                current_line
+                "in line %d of file:\n%s\n",
+                MAX_WORDS, MAX_WORDS,
+                current_line,
+                parser->line_number,
+                parser->vm_file_path
             );
             exit(EXIT_FAILURE);
         }
@@ -164,13 +172,13 @@ bool parser_advance(Parser *parser) {
 
     char* verb = words[0];
     if (
-        (strcmp(verb, "add") == 0) || 
-        (strcmp(verb, "sub") == 0) || 
-        (strcmp(verb, "gt") == 0) ||
-        (strcmp(verb, "lt") == 0) ||
-        (strcmp(verb, "and") == 0) ||
-        (strcmp(verb, "or") == 0) ||
-        (strcmp(verb, "neg") == 0) ||
+        (strcmp(verb, "add") == 0)  || 
+        (strcmp(verb, "sub") == 0)  || 
+        (strcmp(verb, "gt") == 0)   ||
+        (strcmp(verb, "lt") == 0)   ||
+        (strcmp(verb, "and") == 0)  ||
+        (strcmp(verb, "or") == 0)   ||
+        (strcmp(verb, "neg") == 0)  ||
         (strcmp(verb, "not") == 0)
     ) {
         if (num_words > 1) {
@@ -187,13 +195,37 @@ bool parser_advance(Parser *parser) {
             );
             exit(EXIT_FAILURE);
         }
+        // HACK: for C_ARITHMETIC commands we set `arg1` to the command itself
         parser->current_command = new_parsed_line(C_ARITHMETIC, verb, -1);
         return true;
-    } elif (
+    } else if (
         (strcmp(verb, "push") == 0) ||
         (strcmp(verb, "pull") == 0)
     ) {
-        // FIXME: check if segment is valid? or do that in "write" section?
+        CommandType command_type;
+        if (strcmp(verb, "push") == 0) {
+            command_type = C_PUSH;
+        } else if (strcmp(verb, "pull") == 0) {
+            command_type = C_POP;
+        }
+        if (num_words != 3) {
+            fprintf(
+                stderr,
+                "parser_advance: VM command '%s' should have two arguments but had %d:\n"
+                "%s\n"
+                "in line %d of file:\n%s\n",
+                verb,
+                num_words - 1,
+                current_line,
+                parser->line_number,
+                parser->vm_file_path
+            );
+            exit(EXIT_FAILURE);
+        }
+        char* segment = words[1];
+        int index = atoi(words[2]);
+        parser->current_command = new_parsed_line(command_type, segment, index);
+        return true;
     }
 
     return false;
