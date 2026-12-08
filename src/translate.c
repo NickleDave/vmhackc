@@ -7,19 +7,23 @@
 
 int translate(char** vm_file_paths, int num_vm_paths, const char* out_path) {
 
-    CodeWriter* writer_ptr = new_code_writer();
+    CodeWriter *writer = new_code_writer();
 
     /* ---- main loop that translates all vm files ------------------------- */
     for (int i = 0; i < num_vm_paths; i++) {
         Parser *parser = new_parser(vm_file_paths[i]);
         while (parser_advance(parser))
         {
-            switch (parsed_line.command_type) {
+            switch (parser->current_command->command_type) {
                 case C_ARITHMETIC:
-                    write_arithmetic(writer_ptr, parsed_line.arg1);
+                    write_arithmetic(writer, parser->current_command->arg1);
                 case C_PUSH:
                 case C_POP:
-                    write_push_pop(writer_ptr, parsed_line.command_type, parsed_line.arg1, parsed_line.arg2);
+                    write_push_pop(
+                        writer,
+                        parser->current_command->command_type,
+                        parser->current_command->arg1,
+                        parser->current_command->arg2);
             }
         }
         free_parser(parser);
@@ -36,11 +40,11 @@ int translate(char** vm_file_paths, int num_vm_paths, const char* out_path) {
         );
     }
 
-    for (int i = 0; i < writer_ptr->lines->count; i++) {
-        fprintf(out_fp, "%s\n", writer_ptr->lines->strings[i]);
+    for (int i = 0; i < writer->lines->count; i++) {
+        fprintf(out_fp, "%s\n", writer->lines->strings[i]);
     }
 
-    free_code_writer(writer_ptr);
+    free_code_writer(writer);
 
     return 0;
 }
