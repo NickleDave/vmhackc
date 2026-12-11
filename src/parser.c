@@ -150,12 +150,13 @@ bool parser_advance(Parser *parser) {
     if (!line_start_ptr) return false;
 
     char *words[MAX_WORDS];
-    int num_words = 1;
     char *current_line_for_strtok = strdup(current_line);
     char *word = strtok(current_line_for_strtok, " ");
     words[0] = word;
-    while (word != NULL) {
-        word = strtok(NULL, " ");
+    int num_words = 1;
+    while ((word = strtok(NULL, " ")) != NULL) {
+        if (word == NULL) break;
+        words[num_words] = word;
         num_words += 1;
         if (num_words > MAX_WORDS) {
             fprintf(
@@ -170,7 +171,6 @@ bool parser_advance(Parser *parser) {
             );
             exit(EXIT_FAILURE);
         }
-        words[num_words] = word;
     }
 
     char* verb = words[0];
