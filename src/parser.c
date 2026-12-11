@@ -105,8 +105,8 @@ bool parser_advance(Parser *parser) {
     // Start by freeing the last line we parsed
     if (parser->current_command != NULL) {
         free_parsed_line(parser->current_command);
+        parser->current_command = NULL;
     }
-    parser->current_command = NULL;
 
     // If we're at EOF then return false
     // We need to do this here since we use `feof`, 
@@ -132,6 +132,9 @@ bool parser_advance(Parser *parser) {
             *line_end_ptr = '\0';
         }
 
+        /* Remopve leading whitespace*/
+        while (*line_start_ptr != '\0' && isspace(*line_start_ptr)) line_start_ptr++;
+
         // if this was *just* a comment or whitespace, go to next line
         if (*line_start_ptr == '\0') continue;
 
@@ -141,7 +144,7 @@ bool parser_advance(Parser *parser) {
         *(line_end_ptr + 1) = '\0';
 
         strcpy(current_line, line_start_ptr);
-
+        break;
     }
 
     if (!line_start_ptr) return false;
