@@ -119,7 +119,7 @@ void write_neg(CodeWriter *writer) {
 
 
 void write_eq(CodeWriter *writer) {
-    char* str;
+    char *str;
     asprintf(
         &str,
         EQ,
@@ -137,7 +137,7 @@ void write_eq(CodeWriter *writer) {
 
 
 void write_gt(CodeWriter *writer) {
-    char* str;
+    char *str;
     asprintf(
         &str,
         GT,
@@ -155,7 +155,7 @@ void write_gt(CodeWriter *writer) {
 
 
 void write_lt(CodeWriter *writer) {
-    char* str;
+    char *str;
     asprintf(
         &str,
         LT,
@@ -212,7 +212,7 @@ void write_not(CodeWriter *writer) {
 
 /* Memory access commands */
 void write_push_constant(CodeWriter *writer, int constant) {
-    char* str;
+    char *str;
     asprintf(
         &str,
         "    @%d\n"
