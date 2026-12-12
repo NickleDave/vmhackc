@@ -145,7 +145,7 @@ bool parser_advance(Parser *parser) {
             *line_end_ptr = '\0';
         }
 
-        /* Remopve leading whitespace*/
+        /* Remove leading whitespace*/
         while (*line_start_ptr != '\0' && isspace(*line_start_ptr)) line_start_ptr++;
 
         // if this was *just* a comment or whitespace, go to next line
@@ -162,7 +162,8 @@ bool parser_advance(Parser *parser) {
 
     if (!line_start_ptr) return false;
 
-    parser->current_line = current_line;
+    // dynamically allocate a copy that won't disappear when we return
+    parser->current_line = strdup(current_line);
 
     char *words[MAX_WORDS];
     char *current_line_for_strtok = strdup(current_line);
