@@ -17,13 +17,16 @@ int translate(char** vm_file_paths, int num_vm_paths, const char* out_path) {
             switch (parser->current_command->command_type) {
                 case C_ARITHMETIC:
                     write_arithmetic(writer, parser->current_command->arg1);
+                    break;
                 case C_PUSH:
                 case C_POP:
                     write_push_pop(
                         writer,
                         parser->current_command->command_type,
                         parser->current_command->arg1,
-                        parser->current_command->arg2);
+                        parser->current_command->arg2
+                    );
+                    break;
             }
         }
         free_parser(parser);
