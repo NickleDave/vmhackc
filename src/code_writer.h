@@ -18,5 +18,6 @@ void code_writer_set_file_name(CodeWriter* writer_ptr, const char* filename);
 void free_code_writer(CodeWriter* writer_ptr);
 void write_arithmetic(CodeWriter* writer_ptr, char* command);
 void write_push_pop(CodeWriter* writer_ptr, CommandType command_type, char* segment, int index);
+void write_comment(CodeWriter *writer, const char *comment);
 
 #endif

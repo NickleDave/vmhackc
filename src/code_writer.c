@@ -223,6 +223,19 @@ void write_push_constant(CodeWriter *writer, int constant) {
     string_array_push(writer->lines, str);
 }
 
+
+/* Helper to write a comment */
+void write_comment(CodeWriter *writer, const char *comment) {
+    char *str;
+    asprintf(
+        &str,
+        "// %s",
+        comment
+    );
+    string_array_push(writer->lines, str);
+}
+
+
 /* ---- CodeWriter public interface ---- */
 /* new / free CodeWriter */
 CodeWriter* new_code_writer() {
