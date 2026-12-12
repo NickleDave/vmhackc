@@ -19,15 +19,16 @@ typedef enum {
 
 typedef struct ParsedLine {
     CommandType command_type;
-    char* arg1;
+    char *arg1;
     int arg2;
 } ParsedLine;
 
 
 typedef struct {
-    FILE* file_pointer;
-    char* vm_file_path;
+    FILE *file_pointer;
+    char *vm_file_path;
     int line_number;
+    char *current_line;
     ParsedLine *current_command;
 } Parser;
 

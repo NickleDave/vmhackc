@@ -70,6 +70,7 @@ Parser* new_parser(const char *vm_file_path) {
         exit(EXIT_FAILURE);
     }
 
+    parser->current_line = NULL;
     parser->current_command = NULL;
 
     return parser;
@@ -81,7 +82,15 @@ Parser* new_parser(const char *vm_file_path) {
  */
 void free_parser(Parser *parser) {
     free(parser->vm_file_path);
-    free(parser->file_pointer);
+    if (parser->current_line != NULL) {
+        free(parser->current_line);
+    }
+    if (parser->current_command != NULL) {
+        free_parsed_line(parser->current_command);
+    }
+    
+    fclose(parser->file_pointer);
+
     free(parser);
 }
 
@@ -102,7 +111,11 @@ bool parser_has_more_commands(Parser *parser) {
  * @return: bool
  */
 bool parser_advance(Parser *parser) {
-    // Start by freeing the last line we parsed
+    // Start by freeing the last line we parsed.
+    if (parser->current_line != NULL) {
+        free(parser->current_line);
+        parser->current_line = NULL;
+    }
     if (parser->current_command != NULL) {
         free_parsed_line(parser->current_command);
         parser->current_command = NULL;
@@ -148,6 +161,8 @@ bool parser_advance(Parser *parser) {
     }
 
     if (!line_start_ptr) return false;
+
+    parser->current_line = current_line;
 
     char *words[MAX_WORDS];
     char *current_line_for_strtok = strdup(current_line);
