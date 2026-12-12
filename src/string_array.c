@@ -51,9 +51,9 @@ void string_array_push(StringArray *arr, const char *str) {
             strerror(errno)
         );
         exit(EXIT_FAILURE);
-        strcpy(arr->strings[arr->count], str);
-        arr->count++;
     }
+    strcpy(arr->strings[arr->count], str);
+    arr->count++;
 }
 
 
