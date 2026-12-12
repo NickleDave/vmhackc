@@ -14,6 +14,7 @@ int translate(char** vm_file_paths, int num_vm_paths, const char* out_path) {
         Parser *parser = new_parser(vm_file_paths[i]);
         while (parser_advance(parser))
         {
+            write_comment(writer, parser->current_line);
             switch (parser->current_command->command_type) {
                 case C_ARITHMETIC:
                     write_arithmetic(writer, parser->current_command->arg1);
