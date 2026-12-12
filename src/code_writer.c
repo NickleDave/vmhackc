@@ -88,9 +88,9 @@
 
 
 /* Arithmetic and logic commands */
-void write_add(CodeWriter* writer_ptr) {
+void write_add(CodeWriter *writer) {
     string_array_push(
-        writer_ptr->lines,
+        writer->lines,
         POP_TWO_VALS
         "    D=D+M\n"
         PUSHBINARY
@@ -98,9 +98,9 @@ void write_add(CodeWriter* writer_ptr) {
 }
 
 
-void write_sub(CodeWriter* writer_ptr) {
+void write_sub(CodeWriter *writer) {
     string_array_push(
-        writer_ptr->lines,
+        writer->lines,
         POP_TWO_VALS
         "    D=M-D\n"
         PUSHBINARY
@@ -108,9 +108,9 @@ void write_sub(CodeWriter* writer_ptr) {
 }
 
 
-void write_neg(CodeWriter* writer_ptr) {
+void write_neg(CodeWriter *writer) {
     string_array_push(
-        writer_ptr->lines,
+        writer->lines,
         POP_ONE_VAL
         "    D=-M\n"
         "    M=D\n"
@@ -118,63 +118,63 @@ void write_neg(CodeWriter* writer_ptr) {
 }
 
 
-void write_eq(CodeWriter* writer_ptr) {
+void write_eq(CodeWriter *writer) {
     char* str;
     asprintf(
         &str,
         EQ,
-        writer_ptr->jump_counter,
-        writer_ptr->jump_counter,
-        writer_ptr->jump_counter,
-        writer_ptr->jump_counter,
-        writer_ptr->jump_counter,
-        writer_ptr->jump_counter,
-        writer_ptr->jump_counter
+        writer->jump_counter,
+        writer->jump_counter,
+        writer->jump_counter,
+        writer->jump_counter,
+        writer->jump_counter,
+        writer->jump_counter,
+        writer->jump_counter
     );
-    writer_ptr->jump_counter += 1;
-    string_array_push(writer_ptr->lines, str);
+    writer->jump_counter += 1;
+    string_array_push(writer->lines, str);
 }
 
 
-void write_gt(CodeWriter* writer_ptr) {
+void write_gt(CodeWriter *writer) {
     char* str;
     asprintf(
         &str,
         GT,
-        writer_ptr->jump_counter,
-        writer_ptr->jump_counter,
-        writer_ptr->jump_counter,
-        writer_ptr->jump_counter,
-        writer_ptr->jump_counter,
-        writer_ptr->jump_counter,
-        writer_ptr->jump_counter
+        writer->jump_counter,
+        writer->jump_counter,
+        writer->jump_counter,
+        writer->jump_counter,
+        writer->jump_counter,
+        writer->jump_counter,
+        writer->jump_counter
     );
-    writer_ptr->jump_counter += 1;
-    string_array_push(writer_ptr->lines, str);
+    writer->jump_counter += 1;
+    string_array_push(writer->lines, str);
 }
 
 
-void write_lt(CodeWriter* writer_ptr) {
+void write_lt(CodeWriter *writer) {
     char* str;
     asprintf(
         &str,
         LT,
-        writer_ptr->jump_counter,
-        writer_ptr->jump_counter,
-        writer_ptr->jump_counter,
-        writer_ptr->jump_counter,
-        writer_ptr->jump_counter,
-        writer_ptr->jump_counter,
-        writer_ptr->jump_counter
+        writer->jump_counter,
+        writer->jump_counter,
+        writer->jump_counter,
+        writer->jump_counter,
+        writer->jump_counter,
+        writer->jump_counter,
+        writer->jump_counter
     );
-    writer_ptr->jump_counter += 1;
-    string_array_push(writer_ptr->lines, str);
+    writer->jump_counter += 1;
+    string_array_push(writer->lines, str);
 }
 
 
-void write_and(CodeWriter* writer_ptr) {
+void write_and(CodeWriter *writer) {
     string_array_push(
-        writer_ptr->lines,
+        writer->lines,
         POP_TWO_VALS
         "    D=M&D\n"
         PUSHBINARY
@@ -182,9 +182,9 @@ void write_and(CodeWriter* writer_ptr) {
 }
 
 
-void write_or(CodeWriter* writer_ptr) {
+void write_or(CodeWriter *writer) {
     string_array_push(
-        writer_ptr->lines,
+        writer->lines,
         POP_TWO_VALS
         "    D=M|D\n"
         PUSHBINARY
@@ -192,9 +192,9 @@ void write_or(CodeWriter* writer_ptr) {
 }
 
 
-void write_not(CodeWriter* writer_ptr) {
+void write_not(CodeWriter *writer) {
     string_array_push(
-        writer_ptr->lines,
+        writer->lines,
         POP_ONE_VAL
         "    D=!M\n"
         "    M=D\n"
@@ -211,7 +211,7 @@ void write_not(CodeWriter* writer_ptr) {
 
 
 /* Memory access commands */
-void write_push_constant(CodeWriter* writer_ptr, int constant) {
+void write_push_constant(CodeWriter *writer, int constant) {
     char* str;
     asprintf(
         &str,
@@ -220,14 +220,14 @@ void write_push_constant(CodeWriter* writer_ptr, int constant) {
         PUSH,
         constant
     );
-    string_array_push(writer_ptr->lines, str);
+    string_array_push(writer->lines, str);
 }
 
 /* ---- CodeWriter public interface ---- */
 /* new / free CodeWriter */
 CodeWriter* new_code_writer() {
-    CodeWriter* writer_ptr = malloc(sizeof(CodeWriter));
-    if (! writer_ptr) {
+    CodeWriter *writer = malloc(sizeof(CodeWriter));
+    if (! writer) {
         fprintf(
             stderr,
             "new_code_writer: failed to allocate CodeWriter pointer:\n%s\n",
@@ -236,54 +236,54 @@ CodeWriter* new_code_writer() {
         exit(EXIT_FAILURE);
     }
     StringArray* arr = new_string_array();
-    writer_ptr->lines = arr;
-    writer_ptr->jump_counter = 0;
-    writer_ptr->return_addr_counter = 0;
-    writer_ptr->current_function_name = NULL;
-    return writer_ptr;
+    writer->lines = arr;
+    writer->jump_counter = 0;
+    writer->return_addr_counter = 0;
+    writer->current_function_name = NULL;
+    return writer;
 }
 
 
-void free_code_writer(CodeWriter* writer_ptr) {
-    free_string_array(writer_ptr->lines);
-    free(writer_ptr);
+void free_code_writer(CodeWriter *writer) {
+    free_string_array(writer->lines);
+    free(writer);
 }
 
 // unclear if I need this? in the Python implementation I use `function_name`
 // not `filename`, but I think filename is what they wanted us to use instead
-void code_writer_set_file_name(CodeWriter* writer_ptr, const char* filename) {
+void code_writer_set_file_name(CodeWriter *writer, const char* filename) {
 
 }
 
 
-void write_arithmetic(CodeWriter* writer_ptr, char* command) {
+void write_arithmetic(CodeWriter *writer, char* command) {
     if (strcmp(command, "add") == 0) {
-        write_add(writer_ptr);
+        write_add(writer);
     } else if (strcmp(command, "sub") == 0 ) {
-        write_sub(writer_ptr);
+        write_sub(writer);
     } else if (strcmp(command, "neg") == 0 ) {
-        write_neg(writer_ptr);
+        write_neg(writer);
     } else if (strcmp(command, "eq") == 0 ) {
-        write_eq(writer_ptr);
+        write_eq(writer);
     } else if (strcmp(command, "gt") == 0 ) {
-        write_gt(writer_ptr);
+        write_gt(writer);
     } else if (strcmp(command, "lt") == 0) {
-        write_lt(writer_ptr);
+        write_lt(writer);
     } else if (strcmp(command, "and") == 0) {
-        write_and(writer_ptr);
+        write_and(writer);
     } else if (strcmp(command, "or") == 0) {
-        write_or(writer_ptr);
+        write_or(writer);
     } else if (strcmp(command, "not") == 0) {
-        write_not(writer_ptr);
+        write_not(writer);
     }
 }
 
 
-void write_push_pop(CodeWriter* writer_ptr, CommandType command_type, char* segment, int index) {
+void write_push_pop(CodeWriter *writer, CommandType command_type, char* segment, int index) {
     switch (command_type) {
         case C_PUSH:
             if (strcmp(segment, "constant")==0) {
-                write_push_constant(writer_ptr, index);
+                write_push_constant(writer, index);
             } else {
                 fprintf(
                     stderr,
