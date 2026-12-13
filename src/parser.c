@@ -193,11 +193,12 @@ bool parser_advance(Parser *parser) {
     if (
         (strcmp(verb, "add") == 0)  || 
         (strcmp(verb, "sub") == 0)  || 
+        (strcmp(verb, "neg") == 0)  ||
+        (strcmp(verb, "eq") == 0)   ||
         (strcmp(verb, "gt") == 0)   ||
         (strcmp(verb, "lt") == 0)   ||
         (strcmp(verb, "and") == 0)  ||
         (strcmp(verb, "or") == 0)   ||
-        (strcmp(verb, "neg") == 0)  ||
         (strcmp(verb, "not") == 0)
     ) {
         if (num_words > 1) {
