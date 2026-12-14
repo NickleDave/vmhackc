@@ -203,12 +203,37 @@ void write_not(CodeWriter *writer) {
 
 
 /* "Templates" used by memory access helper functions to make them more DRY */
+/* Start of template for push constant */
 #define PUSH            "    @SP\n"     \
                         "    A=M\n"     \
                         "    M=D\n"     \
                         "    @SP\n"     \
                         "    M=M+1\n"
+/* End of template for push constant */
 
+/* Start of template for push LOCAL, ARG, THIS, or THAT */
+#define PUSH_LCL_ARG_TT "    @%s\n"     \
+                        "    D=M\n"     \
+                        "    @%s\n"     \
+                        "    A=D+A\n"   \
+                        "    D=M\n"     \
+                        "    @SP\n"     \
+                        "    A=M\n"     \
+                        "    M=D\n"     \
+                        "    @SP\n"     \
+                        "    M=M+1\n"   \
+/* End of template for push LOCAL, ARG, THIS, or THAT */
+
+/* Start of template for pop LOCAL, ARG, THIS, or THAT */
+#define POP_LCL_ARG_TT  "    @%s\n"     \
+                        "    D=M\n"     \
+                        "    @%s\n"     \
+                        "    D=D+A\n"   \
+                        "    @R13\n"    \
+                        "    M=D\n"     \
+                        "    @SP\n"     \
+                        "    AM=M-1"
+/* End of template for pop LOCAL, ARG, THIS, or THAT */
 
 /* Memory access commands */
 void write_push_constant(CodeWriter *writer, int constant) {
@@ -219,6 +244,30 @@ void write_push_constant(CodeWriter *writer, int constant) {
         "    D=A\n"
         PUSH,
         constant
+    );
+    string_array_push(writer->lines, str);
+}
+
+
+void write_push_local_arg_this_that(CodeWriter *writer, char* symbol, int index) {
+    char *str;
+    asprintf(
+        &str,
+        PUSH_LCL_ARG_TT,
+        symbol,
+        index
+    );
+    string_array_push(writer->lines, str);
+}
+
+
+void write_pop_local_arg_this_that(CodeWriter *writer, char* symbol, int index) {
+    char *str;
+    asprintf(
+        &str,
+        POP_LCL_ARG_TT,
+        symbol,
+        index
     );
     string_array_push(writer->lines, str);
 }
@@ -297,6 +346,13 @@ void write_push_pop(CodeWriter *writer, CommandType command_type, char* segment,
         case C_PUSH:
             if (strcmp(segment, "constant")==0) {
                 write_push_constant(writer, index);
+            } else if (
+                (strcmp(segment, "local") == 0) ||
+                (strcmp(segment, "arg") == 0) ||
+                (strcmp(segment, "this") == 0) ||
+                (strcmp(segment, "that") == 0)
+            ) {
+                write_push_local_arg_this_that(writer, segment, index);
             } else {
                 fprintf(
                     stderr,
@@ -306,6 +362,13 @@ void write_push_pop(CodeWriter *writer, CommandType command_type, char* segment,
                 exit(EXIT_FAILURE);
             }
         case C_POP:
-            // do nothing
+            if (
+                (strcmp(segment, "local") == 0) ||
+                (strcmp(segment, "arg") == 0) ||
+                (strcmp(segment, "this") == 0) ||
+                (strcmp(segment, "that") == 0)
+            ) {
+                write_pop_local_arg_this_that(writer, segment, index);
+            }
     }
 }
