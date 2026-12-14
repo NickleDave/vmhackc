@@ -45,7 +45,7 @@ int translate(char** vm_file_paths, int num_vm_paths, const char* out_path) {
     }
 
     for (int i = 0; i < writer->lines->count; i++) {
-        fprintf(out_fp, "%s\n", writer->lines->strings[i]);
+        fprintf(out_fp, "%s", writer->lines->strings[i]);
     }
     fclose(out_fp);
 
