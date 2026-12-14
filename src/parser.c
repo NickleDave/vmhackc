@@ -220,12 +220,12 @@ bool parser_advance(Parser *parser) {
         return true;
     } else if (
         (strcmp(verb, "push") == 0) ||
-        (strcmp(verb, "pull") == 0)
+        (strcmp(verb, "pop") == 0)
     ) {
         CommandType command_type;
         if (strcmp(verb, "push") == 0) {
             command_type = C_PUSH;
-        } else if (strcmp(verb, "pull") == 0) {
+        } else if (strcmp(verb, "pop") == 0) {
             command_type = C_POP;
         }
         if (num_words != 3) {
