@@ -345,10 +345,29 @@ void write_arithmetic(CodeWriter *writer, char* command) {
 }
 
 
+char* vm_segment_name_to_asm_symbol(char *segment) {
+    if (strcmp(segment, "local") == 0) {
+        return "LCL";
+    } else if (strcmp(segment, "arg") == 0) {
+        return "ARG";
+    } else if (strcmp(segment, "this") == 0) {
+        return "THIS";
+    } else if (strcmp(segment, "that") == 0) {
+        return "THAT";
+    } else {
+        fprintf(
+            "vm_segment_name_to_asm_symbol: unrecognized segment name: %s\n",
+            segment
+        );
+        exit(EXIT_FAILURE);
+    }
+}
+
+
 void write_push_pop(CodeWriter *writer, CommandType command_type, char* segment, int index) {
     switch (command_type) {
         case C_PUSH:
-            if (strcmp(segment, "constant")==0) {
+            if (strcmp(segment, "constant") == 0) {
                 write_push_constant(writer, index);
             } else if (
                 (strcmp(segment, "local") == 0) ||
@@ -356,7 +375,8 @@ void write_push_pop(CodeWriter *writer, CommandType command_type, char* segment,
                 (strcmp(segment, "this") == 0) ||
                 (strcmp(segment, "that") == 0)
             ) {
-                write_push_local_arg_this_that(writer, segment, index);
+                char *symbol = vm_segment_name_to_asm_symbol(segment);
+                write_push_local_arg_this_that(writer, symbol, index);
             } else {
                 fprintf(
                     stderr,
@@ -372,7 +392,8 @@ void write_push_pop(CodeWriter *writer, CommandType command_type, char* segment,
                 (strcmp(segment, "this") == 0) ||
                 (strcmp(segment, "that") == 0)
             ) {
-                write_pop_local_arg_this_that(writer, segment, index);
+                char *symbol = vm_segment_name_to_asm_symbol(segment);
+                write_pop_local_arg_this_that(writer, symbol, index);
             }
     }
 }
