@@ -348,7 +348,7 @@ void write_arithmetic(CodeWriter *writer, char* command) {
 char* vm_segment_name_to_asm_symbol(char *segment) {
     if (strcmp(segment, "local") == 0) {
         return "LCL";
-    } else if (strcmp(segment, "arg") == 0) {
+    } else if (strcmp(segment, "argument") == 0) {
         return "ARG";
     } else if (strcmp(segment, "this") == 0) {
         return "THIS";
@@ -371,7 +371,7 @@ void write_push_pop(CodeWriter *writer, CommandType command_type, char* segment,
                 write_push_constant(writer, index);
             } else if (
                 (strcmp(segment, "local") == 0) ||
-                (strcmp(segment, "arg") == 0) ||
+                (strcmp(segment, "argument") == 0) ||
                 (strcmp(segment, "this") == 0) ||
                 (strcmp(segment, "that") == 0)
             ) {
@@ -388,7 +388,7 @@ void write_push_pop(CodeWriter *writer, CommandType command_type, char* segment,
         case C_POP:
             if (
                 (strcmp(segment, "local") == 0) ||
-                (strcmp(segment, "arg") == 0) ||
+                (strcmp(segment, "argument") == 0) ||
                 (strcmp(segment, "this") == 0) ||
                 (strcmp(segment, "that") == 0)
             ) {
