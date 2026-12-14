@@ -49,7 +49,7 @@
                         "    0;JMP\n"   \
                         "(ISNOTEQUAL_%d)\n"\
                         "    D=0\n"     \
-                        "    @EQUALAND_%d\n"\
+                        "    @EQUALEND_%d\n"\
                         "    0;JMP\n"   \
                         "(EQUALEND_%d)\n"\
                         ENDLOGIC
