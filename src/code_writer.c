@@ -176,7 +176,7 @@ void write_and(CodeWriter *writer) {
     string_array_push(
         writer->lines,
         POP_TWO_VALS
-        "    D=M&D\n"
+        "    D=D&M\n"
         PUSHBINARY
     );
 }
