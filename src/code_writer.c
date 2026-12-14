@@ -214,7 +214,7 @@ void write_not(CodeWriter *writer) {
 /* Start of template for push LOCAL, ARG, THIS, or THAT */
 #define PUSH_LCL_ARG_TT "    @%s\n"     \
                         "    D=M\n"     \
-                        "    @%s\n"     \
+                        "    @%d\n"     \
                         "    A=D+A\n"   \
                         "    D=M\n"     \
                         "    @SP\n"     \
@@ -227,12 +227,16 @@ void write_not(CodeWriter *writer) {
 /* Start of template for pop LOCAL, ARG, THIS, or THAT */
 #define POP_LCL_ARG_TT  "    @%s\n"     \
                         "    D=M\n"     \
-                        "    @%s\n"     \
+                        "    @%d\n"     \
                         "    D=D+A\n"   \
                         "    @R13\n"    \
                         "    M=D\n"     \
                         "    @SP\n"     \
-                        "    AM=M-1"
+                        "    AM=M-1\n"  \
+                        "    D=M\n"     \
+                        "    @R13\n"    \
+                        "    A=M\n"     \
+                        "    M=D\n"     \
 /* End of template for pop LOCAL, ARG, THIS, or THAT */
 
 /* Memory access commands */
