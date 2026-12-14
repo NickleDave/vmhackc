@@ -229,7 +229,7 @@ void write_comment(CodeWriter *writer, const char *comment) {
     char *str;
     asprintf(
         &str,
-        "// %s",
+        "// %s\n",
         comment
     );
     string_array_push(writer->lines, str);
