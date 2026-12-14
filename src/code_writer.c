@@ -356,6 +356,7 @@ char* vm_segment_name_to_asm_symbol(char *segment) {
         return "THAT";
     } else {
         fprintf(
+            stderr,
             "vm_segment_name_to_asm_symbol: unrecognized segment name: %s\n",
             segment
         );
