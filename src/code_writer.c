@@ -61,13 +61,13 @@
                         "    0;JMP\n"   \
                         "(ISGT_%d)\n"   \
                         "    D=-1\n"    \
-                        "    @EQUALEND_%d\n"\
+                        "    @GTEND_%d\n"\
                         "    0;JMP\n"   \
                         "(ISNOTGT_%d)\n"\
                         "    D=0\n"     \
-                        "    @EQUALEND_%d\n"\
+                        "    @GTEND_%d\n"\
                         "    0;JMP\n"   \
-                        "(EQUALEND_%d)\n"\
+                        "(GTEND_%d)\n"\
                         ENDLOGIC
 
 #define LT              STARTLOGIC      \
@@ -77,13 +77,13 @@
                         "    0;JMP\n"   \
                         "(ISLT_%d)\n"   \
                         "    D=-1\n"    \
-                        "    @EQUALEND_%d\n"\
+                        "    @LTEND_%d\n"\
                         "    0;JMP\n"   \
                         "(ISNOTLT_%d)\n"\
                         "    D=0\n"     \
-                        "    @EQUALEND_%d\n"\
+                        "    @LTEND_%d\n"\
                         "    0;JMP\n"   \
-                        "(EQUALEND_%d)\n"\
+                        "(LTEND_%d)\n"\
                         ENDLOGIC
 
 
