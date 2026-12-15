@@ -221,7 +221,7 @@ void write_not(CodeWriter *writer) {
                         "    A=M\n"     \
                         "    M=D\n"     \
                         "    @SP\n"     \
-                        "    M=M+1\n"   \
+                        "    M=M+1\n"
 /* End of template for push LOCAL, ARG, THIS, or THAT */
 
 /* Start of template for pop LOCAL, ARG, THIS, or THAT */
@@ -236,8 +236,27 @@ void write_not(CodeWriter *writer) {
                         "    D=M\n"     \
                         "    @R13\n"    \
                         "    A=M\n"     \
-                        "    M=D\n"     \
+                        "    M=D\n"
 /* End of template for pop LOCAL, ARG, THIS, or THAT */
+
+/* Start of template for push pointer / temp */
+#define PUSH_PTR_TEMP   "    @%d\n"     \
+                        "    D=M\n"     \
+                        "    @SP\n"     \
+                        "    A=M\n"     \
+                        "    M=D\n"     \
+                        "    @SP\n"     \
+                        "    M=M+1\n"
+/* End of template for push pointer / temp */
+
+
+/* Start of template for pop pointer / temp */
+#define POP_PTR_TEMP    "    @SP\n"     \
+                        "    AM=M-1\n"  \
+                        "    D=M\n"     \
+                        "    @%d\n"     \
+                        "    M=D\n"
+/* End of template for pop pointer / temp */
 
 /* Memory access commands */
 void write_push_constant(CodeWriter *writer, int constant) {
@@ -272,6 +291,27 @@ void write_pop_local_arg_this_that(CodeWriter *writer, char* symbol, int index) 
         POP_LCL_ARG_TT,
         symbol,
         index
+    );
+    string_array_push(writer->lines, str);
+}
+
+void write_push_pointer_temp(CodeWriter *writer, int ram_address) {
+    char *str;
+    asprintf(
+        &str,
+        PUSH_PTR_TEMP,
+        ram_address
+    );
+    string_array_push(writer->lines, str);
+}
+
+
+void write_pop_pointer_temp(CodeWriter *writer, int ram_address) {
+    char *str;
+    asprintf(
+        &str,
+        POP_PTR_TEMP,
+        ram_address
     );
     string_array_push(writer->lines, str);
 }
@@ -365,6 +405,40 @@ char* vm_segment_name_to_asm_symbol(char *segment) {
 }
 
 
+int pointer_temp_ram_address(char *segment, int index) {
+    if (strcmp(segment, "pointer") == 0) {
+        if ((index < 0) || (index > 1)) {
+            fprintf(
+                stderr,
+                "pointer_temp_ram_address: when `segment` is 'pointer', "
+                "`index` must be 0 or 1 but was: {%d}",
+                index
+            );
+            exit(EXIT_FAILURE);
+        }
+        return 3 + index;
+    } else if (strcmp(segment, "temp") == 0) {
+        if ((index < 0) || (index > 7)) {
+                fprintf(
+                    stderr,
+                    "pointer_temp_ram_address: when `segment` is 'temp', "
+                    "`index` must be int in range 0-7 but was: %d",
+                    index
+                );
+                exit(EXIT_FAILURE);
+            }
+        return 5 + index;
+    } else {
+        fprintf(
+            stderr,
+            "pointer_temp_ram_address: unrecognized segment: %s",
+            segment
+        );
+        exit(EXIT_FAILURE);
+    }
+}
+
+
 void write_push_pop(CodeWriter *writer, CommandType command_type, char* segment, int index) {
     switch (command_type) {
         case C_PUSH:
@@ -378,6 +452,12 @@ void write_push_pop(CodeWriter *writer, CommandType command_type, char* segment,
             ) {
                 char *symbol = vm_segment_name_to_asm_symbol(segment);
                 write_push_local_arg_this_that(writer, symbol, index);
+            } else if (
+                (strcmp(segment, "pointer") == 0) ||
+                (strcmp(segment, "temp") == 0)
+            ) {
+                int ram_address = pointer_temp_ram_address(segment, index);
+                write_push_pointer_temp(writer, ram_address);
             } else {
                 fprintf(
                     stderr,
@@ -386,6 +466,7 @@ void write_push_pop(CodeWriter *writer, CommandType command_type, char* segment,
                 );
                 exit(EXIT_FAILURE);
             }
+            break;  // needed for switch
         case C_POP:
             if (
                 (strcmp(segment, "local") == 0) ||
@@ -395,6 +476,20 @@ void write_push_pop(CodeWriter *writer, CommandType command_type, char* segment,
             ) {
                 char *symbol = vm_segment_name_to_asm_symbol(segment);
                 write_pop_local_arg_this_that(writer, symbol, index);
+            } else if (
+                (strcmp(segment, "pointer") == 0) ||
+                (strcmp(segment, "temp") == 0)
+            ) {
+                int ram_address = pointer_temp_ram_address(segment, index);
+                write_pop_pointer_temp(writer, ram_address);
+            } else {
+                fprintf(
+                    stderr,
+                    "write_push_pop: unrecognized segment: %s\n",
+                    segment
+                );
+                exit(EXIT_FAILURE);
             }
+            break;  // needed for switch
     }
 }
