@@ -32,6 +32,7 @@ int translate(char** vm_file_paths, int num_vm_paths, const char* out_path) {
         }
         free_parser(parser);
     }
+    write_end(writer);
 
     /* ---- save output file -------------------------------------------------- */
     FILE* out_fp = fopen(out_path, "w");

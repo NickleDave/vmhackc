@@ -329,6 +329,22 @@ void write_comment(CodeWriter *writer, const char *comment) {
 }
 
 
+#define END     "(END)\n"       \
+                "    @END\n"    \
+                "    0;JMP\n"
+
+
+/* Helper to end of assembly program */
+void write_end(CodeWriter *writer) {
+    char *str;
+    asprintf(
+        &str,
+        END
+    );
+    string_array_push(writer->lines, str);
+}
+
+
 /* ---- CodeWriter public interface ---- */
 /* new / free CodeWriter */
 CodeWriter* new_code_writer() {
