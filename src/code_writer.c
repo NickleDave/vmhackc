@@ -249,7 +249,10 @@ void write_not(CodeWriter *writer) {
                         "    M=M+1\n"
 /* End of template for push pointer / temp */
 
-
+/* Note that these are exactly the same as push/pull pointer temp 
+except for one line, but I decided it's not worth the effort to 
+build them up from smaller constants, the code would be more confusing to read
+without really saving much work */
 /* Start of template for pop pointer / temp */
 #define POP_PTR_TEMP    "    @SP\n"     \
                         "    AM=M-1\n"  \
@@ -257,6 +260,24 @@ void write_not(CodeWriter *writer) {
                         "    @%d\n"     \
                         "    M=D\n"
 /* End of template for pop pointer / temp */
+
+/* Start of template for push static */
+#define PUSH_STATIC     "    @%s.%d\n"  \
+                        "    D=M\n"     \
+                        "    @SP\n"     \
+                        "    A=M\n"     \
+                        "    M=D\n"     \
+                        "    @SP\n"     \
+                        "    M=M+1\n"
+/* End of template for push static */
+
+/* Start of template for pop static */
+#define POP_STATIC      "    @SP\n"     \
+                        "    AM=M-1\n"  \
+                        "    D=M\n"     \
+                        "    @%s.%d\n"  \
+                        "    M=D\n"
+/* End of template for pop static */
 
 /* Memory access commands */
 void write_push_constant(CodeWriter *writer, int constant) {
@@ -317,6 +338,30 @@ void write_pop_pointer_temp(CodeWriter *writer, int ram_address) {
 }
 
 
+void write_push_static(CodeWriter *writer, char *stem, int index) {
+    char *str;
+    asprintf(
+        &str,
+        PUSH_STATIC,
+        stem,
+        index
+    );
+    string_array_push(writer->lines, str);
+}
+
+
+void write_pop_static(CodeWriter *writer, char *stem, int index) {
+    char *str;
+    asprintf(
+        &str,
+        POP_STATIC,
+        stem,
+        index
+    );
+    string_array_push(writer->lines, str);
+}
+
+
 /* Helper to write a comment */
 void write_comment(CodeWriter *writer, const char *comment) {
     char *str;
@@ -361,7 +406,7 @@ CodeWriter* new_code_writer() {
     writer->lines = arr;
     writer->jump_counter = 0;
     writer->return_addr_counter = 0;
-    writer->current_function_name = NULL;
+    writer->current_function_name = "null";
     return writer;
 }
 
@@ -474,6 +519,15 @@ void write_push_pop(CodeWriter *writer, CommandType command_type, char* segment,
             ) {
                 int ram_address = pointer_temp_ram_address(segment, index);
                 write_push_pointer_temp(writer, ram_address);
+            } else if (
+                (strcmp(segment, "static") == 0)
+            ) {
+                char *function_name_dup = strdup(writer->current_function_name);
+                char *class_name = strtok(
+                    function_name_dup, "."
+                );
+                write_push_static(writer, class_name, index);
+                free(function_name_dup);
             } else {
                 fprintf(
                     stderr,
@@ -498,6 +552,15 @@ void write_push_pop(CodeWriter *writer, CommandType command_type, char* segment,
             ) {
                 int ram_address = pointer_temp_ram_address(segment, index);
                 write_pop_pointer_temp(writer, ram_address);
+            } else if (
+                (strcmp(segment, "static") == 0)
+            ) {
+                char *function_name_dup = strdup(writer->current_function_name);
+                char *class_name = strtok(
+                    function_name_dup, "."
+                );
+                write_pop_static(writer, class_name, index);
+                free(function_name_dup);
             } else {
                 fprintf(
                     stderr,
