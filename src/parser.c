@@ -275,6 +275,7 @@ bool parser_advance(Parser *parser) {
         }
         char *label = words[1];
         parser->current_command = new_parsed_line(command_type, label, -1);
+        return true;
     } else {
         fprintf(
             stderr,
