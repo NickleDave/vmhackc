@@ -7,7 +7,7 @@
 #include "string_array.h"
 
 
-/* ---- CodeWriter helper functions that emit assembly snippets --------------------- */
+/* ---- CodeWriter functions that emit assembly snippets --------------------- */
 /* "Templates" used by arithmetic helper functions to make them more DRY */
 /* Start of template for unary operators: neg, not*/
 #define POP_ONE_VAL     "    @SP\n"     \
@@ -87,7 +87,7 @@
                         ENDLOGIC
 
 
-/* Arithmetic and logic commands */
+/* Helper functions for arithmetic and logic commands */
 void write_add(CodeWriter *writer) {
     string_array_push(
         writer->lines,
@@ -279,7 +279,7 @@ without really saving much work */
                         "    M=D\n"
 /* End of template for pop static */
 
-/* Memory access commands */
+/* Helper functions for memory access commands */
 void write_push_constant(CodeWriter *writer, int constant) {
     char *str;
     asprintf(
@@ -362,90 +362,6 @@ void write_pop_static(CodeWriter *writer, char *stem, int index) {
 }
 
 
-/* Helper to write a comment */
-void write_comment(CodeWriter *writer, const char *comment) {
-    char *str;
-    asprintf(
-        &str,
-        "// %s\n",
-        comment
-    );
-    string_array_push(writer->lines, str);
-}
-
-
-#define END     "(END)\n"       \
-                "    @END\n"    \
-                "    0;JMP\n"
-
-
-/* Helper to end of assembly program */
-void write_end(CodeWriter *writer) {
-    char *str;
-    asprintf(
-        &str,
-        END
-    );
-    string_array_push(writer->lines, str);
-}
-
-
-/* ---- CodeWriter public interface ---- */
-/* new / free CodeWriter */
-CodeWriter* new_code_writer() {
-    CodeWriter *writer = malloc(sizeof(CodeWriter));
-    if (! writer) {
-        fprintf(
-            stderr,
-            "new_code_writer: failed to allocate CodeWriter pointer:\n%s\n",
-            strerror(errno)
-        );
-        exit(EXIT_FAILURE);
-    }
-    StringArray* arr = new_string_array();
-    writer->lines = arr;
-    writer->jump_counter = 0;
-    writer->return_addr_counter = 0;
-    writer->current_function_name = "null";
-    return writer;
-}
-
-
-void free_code_writer(CodeWriter *writer) {
-    free_string_array(writer->lines);
-    free(writer);
-}
-
-// unclear if I need this? in the Python implementation I use `function_name`
-// not `filename`, but I think filename is what they wanted us to use instead
-void code_writer_set_file_name(CodeWriter *writer, const char* filename) {
-
-}
-
-
-void write_arithmetic(CodeWriter *writer, char* command) {
-    if (strcmp(command, "add") == 0) {
-        write_add(writer);
-    } else if (strcmp(command, "sub") == 0 ) {
-        write_sub(writer);
-    } else if (strcmp(command, "neg") == 0 ) {
-        write_neg(writer);
-    } else if (strcmp(command, "eq") == 0 ) {
-        write_eq(writer);
-    } else if (strcmp(command, "gt") == 0 ) {
-        write_gt(writer);
-    } else if (strcmp(command, "lt") == 0) {
-        write_lt(writer);
-    } else if (strcmp(command, "and") == 0) {
-        write_and(writer);
-    } else if (strcmp(command, "or") == 0) {
-        write_or(writer);
-    } else if (strcmp(command, "not") == 0) {
-        write_not(writer);
-    }
-}
-
-
 char* vm_segment_name_to_asm_symbol(char *segment) {
     if (strcmp(segment, "local") == 0) {
         return "LCL";
@@ -500,6 +416,58 @@ int pointer_temp_ram_address(char *segment, int index) {
 }
 
 
+/* ---- CodeWriter public interface ---- */
+/* new / free CodeWriter */
+CodeWriter* new_code_writer() {
+    CodeWriter *writer = malloc(sizeof(CodeWriter));
+    if (! writer) {
+        fprintf(
+            stderr,
+            "new_code_writer: failed to allocate CodeWriter pointer:\n%s\n",
+            strerror(errno)
+        );
+        exit(EXIT_FAILURE);
+    }
+    StringArray* arr = new_string_array();
+    writer->lines = arr;
+    writer->jump_counter = 0;
+    writer->return_addr_counter = 0;
+    writer->current_function_name = "null";
+    return writer;
+}
+
+
+void free_code_writer(CodeWriter *writer) {
+    free_string_array(writer->lines);
+    free(writer);
+}
+
+
+/* Main function that writes arithmetic + logic commands */
+void write_arithmetic(CodeWriter *writer, char* command) {
+    if (strcmp(command, "add") == 0) {
+        write_add(writer);
+    } else if (strcmp(command, "sub") == 0 ) {
+        write_sub(writer);
+    } else if (strcmp(command, "neg") == 0 ) {
+        write_neg(writer);
+    } else if (strcmp(command, "eq") == 0 ) {
+        write_eq(writer);
+    } else if (strcmp(command, "gt") == 0 ) {
+        write_gt(writer);
+    } else if (strcmp(command, "lt") == 0) {
+        write_lt(writer);
+    } else if (strcmp(command, "and") == 0) {
+        write_and(writer);
+    } else if (strcmp(command, "or") == 0) {
+        write_or(writer);
+    } else if (strcmp(command, "not") == 0) {
+        write_not(writer);
+    }
+}
+
+
+/* Main function for memory access commands */
 void write_push_pop(CodeWriter *writer, CommandType command_type, char* segment, int index) {
     switch (command_type) {
         case C_PUSH:
@@ -571,4 +539,76 @@ void write_push_pop(CodeWriter *writer, CommandType command_type, char* segment,
             }
             break;  // needed for switch
     }
+}
+
+
+void write_label(CodeWriter *writer, char *label) {
+    char *str;
+    asprintf(
+        &str,
+        "(%s.$%s)\n",
+        writer->current_function_name,
+        label
+    );
+    string_array_push(writer->lines, str);
+}
+
+
+void write_goto(CodeWriter *writer, char* label) {
+    char *str;
+    asprintf(
+        &str,
+        "    @%s.$%s\n"
+        "    0;JMP\n",
+        writer->current_function_name,
+        label
+    );
+    string_array_push(writer->lines, str);
+}
+
+
+void write_if(CodeWriter *writer, char* label) {
+    char *str;
+    asprintf(
+        &str,
+        "    @SP\n"
+        "    M=M-1\n"
+        "    A=M\n"
+        "    D=M\n"
+        "    @%s.$%s\n"
+        "    D;JNE\n",
+        writer->current_function_name,
+        label
+    );
+    string_array_push(writer->lines, str);
+}
+
+
+/* Helper to write a comment */
+void write_comment(CodeWriter *writer, const char *comment) {
+    char *str;
+    asprintf(
+        &str,
+        "// %s\n",
+        comment
+    );
+    string_array_push(writer->lines, str);
+}
+
+
+// (I gave up on totally separating these file-level strings from the public-interface)
+/* Template to write end of assembly program */
+#define END     "(END)\n"       \
+                "    @END\n"    \
+                "    0;JMP\n"
+
+
+/* Helper to write end of assembly program */
+void write_end(CodeWriter *writer) {
+    char *str;
+    asprintf(
+        &str,
+        END
+    );
+    string_array_push(writer->lines, str);
 }

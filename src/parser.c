@@ -246,6 +246,42 @@ bool parser_advance(Parser *parser) {
         int index = atoi(words[2]);
         parser->current_command = new_parsed_line(command_type, segment, index);
         return true;
+    } else if (
+        (strcmp(verb, "label") == 0) ||
+        (strcmp(verb, "goto") == 0) || 
+        (strcmp(verb, "if-goto") == 0)
+    ) {
+        if (num_words != 2) {
+            fprintf(
+                stderr,
+                "parser_advance: VM command '%s' should have one argument but had %d:\n"
+                "%s\n"
+                "in line %d of file:\n%s\n",
+                verb,
+                num_words - 1,
+                current_line,
+                parser->line_number,
+                parser->vm_file_path
+            );
+            exit(EXIT_FAILURE);
+        }
+        CommandType command_type;
+        if (strcmp(verb, "label") == 0) {
+            command_type = C_LABEL;
+        } else if (strcmp(verb, "goto") == 0) {
+            command_type = C_GOTO;
+        } else if (strcmp(verb, "if-goto") == 0) {
+            command_type = C_IF;
+        }
+        char *label = words[1];
+        parser->current_command = new_parsed_line(command_type, label, -1);
+    } else {
+        fprintf(
+            stderr,
+            "parser_advance: unrecognized VM command: %s",
+            verb
+        );
+        exit(EXIT_FAILURE);
     }
 
     return false;

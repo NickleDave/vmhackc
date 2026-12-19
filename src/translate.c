@@ -28,6 +28,15 @@ int translate(char** vm_file_paths, int num_vm_paths, const char* out_path) {
                         parser->current_command->arg2
                     );
                     break;
+                case C_LABEL:
+                    write_label(writer, parser->current_command->arg1);
+                    break;
+                case C_GOTO:
+                    write_goto(writer, parser->current_command->arg1);
+                    break;
+                case C_IF:
+                    write_if(writer, parser->current_command->arg1);
+                    break;
             }
         }
         free_parser(parser);
