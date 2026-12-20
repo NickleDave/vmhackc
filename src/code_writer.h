@@ -21,6 +21,8 @@ void write_push_pop(CodeWriter* writer_ptr, CommandType command_type, char* segm
 void write_label(CodeWriter *writer, char* label);
 void write_goto(CodeWriter *writer, char* label);
 void write_if(CodeWriter *writer, char* label);
+void write_function(CodeWriter *writer, char* function_name, int num_args);
+void write_return(CodeWriter *writer);
 void write_comment(CodeWriter *writer, const char *comment);
 void write_end(CodeWriter *writer);
 
