@@ -546,7 +546,7 @@ void write_label(CodeWriter *writer, char *label) {
     char *str;
     asprintf(
         &str,
-        "(%s.$%s)\n",
+        "(%s$%s)\n",
         writer->current_function_name,
         label
     );
@@ -558,7 +558,7 @@ void write_goto(CodeWriter *writer, char* label) {
     char *str;
     asprintf(
         &str,
-        "    @%s.$%s\n"
+        "    @%s$%s\n"
         "    0;JMP\n",
         writer->current_function_name,
         label
@@ -570,17 +570,96 @@ void write_goto(CodeWriter *writer, char* label) {
 void write_if(CodeWriter *writer, char* label) {
     char *str;
     asprintf(
-        &str,
+         &str,
         "    @SP\n"
         "    M=M-1\n"
         "    A=M\n"
         "    D=M\n"
-        "    @%s.$%s\n"
+        "    @%s$%s\n"
         "    D;JNE\n",
         writer->current_function_name,
         label
+     );
+     string_array_push(writer->lines, str);
+}
+
+
+#define PUSH_ARG    "    @SP\n"     \
+                    "    A=M\n"     \
+                    "    M=0\n"     \
+                    "    @SP\n"     \
+                    "    M=M+1\n"
+
+
+void write_function(CodeWriter *writer, char* function_name, int num_args) {
+    writer->current_function_name = function_name;
+    char *str;
+    asprintf(
+        &str,
+        "(%s)\n",
+        function_name
     );
     string_array_push(writer->lines, str);
+
+    /* As the callee, we assume the top of the global stack already has
+    * the start of our frame: the args and the saved state of the calling function,
+    * and now the stack pointer is just above those things, where the LCL (local)
+    * variables will go. So we can simply loop in our assembly generation, as follows: 
+    */
+    for (int i = 0; i++; i < num_args) {
+        string_array_push(writer->lines, PUSH_ARG);
+    }
+}
+
+
+#define RETURN1     "    @LCL\n"    \
+                    "    D=M\n"     \
+                    "    @R13\n"    \
+                    "    M=D\n"     \
+                    "    @5\n"      \
+                    "    A=D-A\n"   \
+                    "    D=M\n"     \
+                    "    @R14\n"    \
+                    "    M=D\n"     \
+                    "    @SP\n"     \
+                    "    A=M-1\n"   \
+                    "    D=M\n"     \
+                    "    @ARG\n"    \
+                    "    A=M\n"     \
+                    "    M=D\n"     \
+                    "    D=A\n"     \
+                    "    @SP\n"     \
+                    "    M=D+1\n"
+
+#define RETURN2     "    @R13\n"    \
+                    "    D=M\n"     \
+                    "    @%d\n"     \
+                    "    A=D-A\n"   \
+                    "    D=M\n"     \
+                    "    @%s\n"     \
+                    "    M=D\n"
+
+
+char *POINTERS[4] = {
+    "THAT", "THIS", "ARG", "LCL"
+};
+
+
+void write_return(CodeWriter *writer) {
+    string_array_push(writer->lines, RETURN1);
+
+    for (int ind = 1; ind++; ind < 5) {
+        char *str;
+        asprintf(&str, RETURN2, ind, POINTERS[ind-1]);
+        string_array_push(writer->lines, str);
+    }
+
+    string_array_push(
+        writer->lines,
+        "    @R14\n"
+        "    A=M\n"
+        "    0;JMP\n"
+    );
 }
 
 
