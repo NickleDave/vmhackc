@@ -10,7 +10,7 @@
 
 /* ---- helper functions used by Parser internally ------------------------------- */
 /* 
-helper to get symbol from A-command or C-command
+Validate VM function name
 */
 bool is_valid_function_name(char str[]) {
     regex_t regex; // struct that holds compiled regex
