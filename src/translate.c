@@ -37,6 +37,16 @@ int translate(char** vm_file_paths, int num_vm_paths, const char* out_path) {
                 case C_IF:
                     write_if(writer, parser->current_command->arg1);
                     break;
+                case C_FUNCTION:
+                    write_function(
+                        writer,
+                        parser->current_command->arg1,
+                        parser->current_command->arg2
+                    );
+                    break;
+                case C_RETURN:
+                    write_return(writer);
+                    break;
             }
         }
         free_parser(parser);
