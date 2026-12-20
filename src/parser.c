@@ -1,5 +1,6 @@
 #include <ctype.h>
 #include <errno.h>
+#include <regex.h>
 #include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
@@ -7,6 +8,47 @@
 #include "parser.h"
 
 
+/* ---- helper functions used by Parser internally ------------------------------- */
+/* 
+helper to get symbol from A-command or C-command
+*/
+bool is_valid_function_name(char str[]) {
+    regex_t regex; // struct that holds compiled regex
+    int return_value; // for `regcomp` and `regexec`
+    char error_message[100];
+
+    /* 
+    first char must be alpha or special; 
+    subsequent chars can also be numeric
+    */
+    char *pattern = "^[a-zA-Z_.$:][a-zA-Z_.$:0-9]*$";
+
+    return_value = regcomp(&regex, pattern, REG_EXTENDED);
+    if (return_value != 0) {
+        fprintf(stderr, "parser::get_symbol: could not compile regex\n");
+        exit(1);
+    }
+
+    return_value = regexec(&regex, str, 0, NULL, 0);
+    if (return_value == 0) {
+        return true;
+    } else if (return_value == REG_NOMATCH) {
+        return false;
+    } else {
+        regerror(return_value, &regex, error_message, sizeof(error_message));
+        fprintf(
+            stderr,
+            "Regex match failed: %s\n", 
+            error_message
+        );
+        exit(1);
+    }
+
+    regfree(&regex);
+}
+
+
+/* ---- Parser public interface -------------------------------------------------- */
 /**
  * @brief: make a new ParsedLine instance
  */
@@ -275,6 +317,61 @@ bool parser_advance(Parser *parser) {
         }
         char *label = words[1];
         parser->current_command = new_parsed_line(command_type, label, -1);
+        return true;
+
+    } else if (strcmp(verb, "function") == 0) {
+        if (num_words != 3) {
+            fprintf(
+                stderr,
+                "parser_advance: VM command '%s' should have two arguments but had %d:\n"
+                "%s\n"
+                "in line %d of file:\n%s\n",
+                verb,
+                num_words - 1,
+                current_line,
+                parser->line_number,
+                parser->vm_file_path
+            );
+            exit(EXIT_FAILURE);
+        }
+        CommandType command_type = C_FUNCTION;
+        // FIXME: in Python we use re to test for valid label
+        // I will need to first "split" with `strtok` on the period
+        // and then run the second part, assumign we find it,
+        // through `is_valid_function_name`
+        char *function_name = words[1];
+        if (! is_valid_function_name(function_name)) {
+            fprintf(
+                stderr,
+                "parser_advance: Invalid function name '%s' in line %d of file:\n%s\n"
+                "Full line:\n%s\n",
+                function_name,
+                parser->line_number,
+                parser->vm_file_path,
+                current_line
+            );
+            exit(EXIT_FAILURE);
+        }
+        int num_args = atoi(words[2]);
+        parser->current_command = new_parsed_line(command_type, function_name, num_args);
+        return true;
+    } else if (strcmp(verb, "return") == 0) {
+        if (num_words != 1) {
+            fprintf(
+                stderr,
+                "parser_advance: VM command '%s' should have no arguments but had %d:\n"
+                "%s\n"
+                "in line %d of file:\n%s\n",
+                verb,
+                num_words - 1,
+                current_line,
+                parser->line_number,
+                parser->vm_file_path
+            );
+            exit(EXIT_FAILURE);
+        }
+        CommandType command_type = C_RETURN;
+        parser->current_command = new_parsed_line(command_type, "", -1);
         return true;
     } else {
         fprintf(
