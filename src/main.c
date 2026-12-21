@@ -51,11 +51,12 @@ int main(int argc, char* argv[]) {
     }
 
     bool verbose = false;
+    bool write_init_flag = true;
     // we can make this simpler if we only check when argc == 3
     for (int i = 1; i < argc - 1; i++) {
         if (strcmp(argv[i], "-v") == 0 || strcmp(argv[i], "--verbose") == 0) {
             verbose = true;
-        }
+        } else if (strcmp(argv[i], "--no-write-init") == 0) write_init_flag = false;
    }
 
    char* in_path = argv[argc - 1];
@@ -141,7 +142,7 @@ int main(int argc, char* argv[]) {
     }
 
     printf("Translating %d .vm files\n", num_vm_paths);
-    translate(vm_paths, num_vm_paths, out_path);
+    translate(vm_paths, num_vm_paths, out_path, write_init_flag);
 
     // free all the things
     free(in_path_copy);

@@ -5,9 +5,11 @@
 #include "parser.h"
 
 
-int translate(char** vm_file_paths, int num_vm_paths, const char* out_path) {
+int translate(char** vm_file_paths, int num_vm_paths, const char* out_path, bool write_init_flag) {
 
     CodeWriter *writer = new_code_writer();
+
+    if (write_init_flag) write_init(writer);
 
     /* ---- main loop that translates all vm files ------------------------- */
     for (int i = 0; i < num_vm_paths; i++) {
@@ -46,6 +48,13 @@ int translate(char** vm_file_paths, int num_vm_paths, const char* out_path) {
                     break;
                 case C_RETURN:
                     write_return(writer);
+                    break;
+                case C_CALL:
+                    write_call(
+                        writer,
+                        parser->current_command->arg1,
+                        parser->current_command->arg2
+                    );
                     break;
             }
         }

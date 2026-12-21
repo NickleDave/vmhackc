@@ -319,7 +319,10 @@ bool parser_advance(Parser *parser) {
         parser->current_command = new_parsed_line(command_type, label, -1);
         return true;
 
-    } else if (strcmp(verb, "function") == 0) {
+    } else if (
+        (strcmp(verb, "function") == 0) || 
+        (strcmp(verb, "call") == 0)
+    ) {
         if (num_words != 3) {
             fprintf(
                 stderr,
@@ -334,11 +337,14 @@ bool parser_advance(Parser *parser) {
             );
             exit(EXIT_FAILURE);
         }
-        CommandType command_type = C_FUNCTION;
-        // FIXME: in Python we use re to test for valid label
-        // I will need to first "split" with `strtok` on the period
-        // and then run the second part, assumign we find it,
-        // through `is_valid_function_name`
+
+        CommandType command_type;
+        if (strcmp(verb, "function") == 0) {
+            command_type = C_FUNCTION;
+        } else if (strcmp(verb, "call") == 0) {
+            command_type = C_CALL;
+        }
+
         char *function_name = words[1];
         if (! is_valid_function_name(function_name)) {
             fprintf(

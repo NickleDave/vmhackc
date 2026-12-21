@@ -663,6 +663,82 @@ void write_return(CodeWriter *writer) {
 }
 
 
+/* "templates" for assembly to emit for  VM call command */
+#define PUSH_PTR    "    D=M\n"                     \
+                    "    @SP\n"                     \
+                    "    A=M\n"                     \
+                    "    M=D\n"                     \
+                    "    @SP\n"                     \
+                    "    M=M+1\n"
+
+
+#define CALL        "    @%s$return_address_%d\n"   \
+                    "    D=A\n"                     \
+                    "    @SP\n"                     \
+                    "    A=M\n"                     \
+                    "    M=D\n"                     \
+                    "    @SP\n"                     \
+                    "    M=M+1\n"                   \
+                    "    @LCL\n"                    \
+                    PUSH_PTR                        \
+                    "    @ARG\n"                    \
+                    PUSH_PTR                        \
+                    "    @THIS\n"                   \
+                    PUSH_PTR                        \
+                    "    @THAT\n"                   \
+                    PUSH_PTR                        \
+                    "    @SP\n"                     \
+                    "    D=M\n"                     \
+                    "    @%d\n"                     \
+                    "    D=D-A\n"                   \
+                    "    @5\n"                      \
+                    "    D=D-A\n"                   \
+                    "    @ARG\n"                    \
+                    "    M=D\n"                     \
+                    "    @SP\n"                     \
+                    "    D=M\n"                     \
+                    "    @LCL\n"                    \
+                    "    M=D\n"                     \
+                    "    @%s\n"                     \
+                    "    0;JMP\n"                   \
+                    "(%s$return_address_%d)"
+
+
+void write_call(CodeWriter *writer, char *function_name, int num_args) {
+    char *str;
+    asprintf(
+        &str,
+        CALL,
+        writer->current_function_name,
+        writer->return_addr_counter,
+        num_args,
+        function_name,
+        writer->current_function_name,
+        writer->return_addr_counter
+    );
+    string_array_push(writer->lines, str);
+
+    writer->return_addr_counter++;
+}
+
+
+/* template assembly to emit for `write_init` -- boilerplate code */
+#define INIT        "// bootstrap code\n"   \
+                    "// SP = 256\n"         \
+                    "    @256\n"            \
+                    "    D=A\n"             \
+                    "    @SP\n"             \
+                    "    M=D\n"             \
+                    "// call Sys.init\n"    \
+
+
+void write_init(CodeWriter *writer) {
+    string_array_push(writer->lines, INIT);
+    // we need to call `Sys.init` after setting the stack pointer to 256
+    write_call(writer, "Sys.init", 0);
+}
+
+
 /* Helper to write a comment */
 void write_comment(CodeWriter *writer, const char *comment) {
     char *str;
