@@ -606,7 +606,7 @@ void write_function(CodeWriter *writer, char* function_name, int num_args) {
     * and now the stack pointer is just above those things, where the LCL (local)
     * variables will go. So we can simply loop in our assembly generation, as follows: 
     */
-    for (int i = 0; i++; i < num_args) {
+    for (int i = 0; i < num_args; i++) {
         string_array_push(writer->lines, PUSH_ARG);
     }
 }
@@ -648,7 +648,7 @@ char *POINTERS[4] = {
 void write_return(CodeWriter *writer) {
     string_array_push(writer->lines, RETURN1);
 
-    for (int ind = 1; ind++; ind < 5) {
+    for (int ind = 1; ind < 5; ind++) {
         char *str;
         asprintf(&str, RETURN2, ind, POINTERS[ind-1]);
         string_array_push(writer->lines, str);
