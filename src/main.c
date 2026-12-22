@@ -104,7 +104,8 @@ int main(int argc, char* argv[]) {
 
         // ---- construct `out_path` --------------------------------------------------------------------
         // as: in_path / in_path_basename + ".vm": e.g., `./tests/data/Fib/" -> "./tests/data/Fib/Fib.asm"
-        strcpy(out_path, in_path);
+        out_path = strdup(in_path);
+        strcat(out_path, basename(strdup(out_path)));
         strcat(out_path, ASM_EXT);
     } else {  // ---- if `in_path` is not a dir, but a file ---------------------------------------------
         if (! is_regular_file(in_path)) {
