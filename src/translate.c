@@ -60,7 +60,10 @@ int translate(char** vm_file_paths, int num_vm_paths, const char* out_path, bool
         }
         free_parser(parser);
     }
-    write_end(writer);
+    // We only need to `write_end` if we did *not* `write_init`,
+    // since we can assume that the `Sys.vm` file (that `write_init` will `call`)
+    // ends with an infinite loop (like `write_end` gives us) after the `Sys.init` function
+    if (! write_init_flag) write_end(writer);
 
     /* ---- save output file -------------------------------------------------- */
     FILE* out_fp = fopen(out_path, "w");
