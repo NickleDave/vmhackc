@@ -701,7 +701,7 @@ void write_return(CodeWriter *writer) {
                     "    M=D\n"                     \
                     "    @%s\n"                     \
                     "    0;JMP\n"                   \
-                    "(%s$return_address_%d)"
+                    "(%s$return_address_%d)\n"
 
 
 void write_call(CodeWriter *writer, char *function_name, int num_args) {
