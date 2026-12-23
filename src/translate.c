@@ -1,4 +1,5 @@
 #include <errno.h>
+#include <libgen.h>
 #include <stdio.h>
 
 #include "code_writer.h"
@@ -14,6 +15,7 @@ int translate(char** vm_file_paths, int num_vm_paths, const char* out_path, bool
     /* ---- main loop that translates all vm files ------------------------- */
     for (int i = 0; i < num_vm_paths; i++) {
         Parser *parser = new_parser(vm_file_paths[i]);
+        writer_set_filename(writer, basename(vm_file_paths[i]));
         while (parser_advance(parser))
         {
             write_comment(writer, parser->current_line);

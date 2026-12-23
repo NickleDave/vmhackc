@@ -9,12 +9,13 @@ typedef struct {
     StringArray *lines;
     int jump_counter;
     int return_addr_counter;
+    char *current_filename;
     char* current_function_name;
 } CodeWriter;
 
 
 CodeWriter* new_code_writer();
-void code_writer_set_file_name(CodeWriter* writer_ptr, const char* filename);
+void writer_set_filename(CodeWriter* writer_ptr, char* filename);
 void free_code_writer(CodeWriter* writer_ptr);
 void write_arithmetic(CodeWriter* writer_ptr, char* command);
 void write_push_pop(CodeWriter* writer_ptr, CommandType command_type, char* segment, int index);

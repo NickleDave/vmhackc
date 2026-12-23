@@ -432,8 +432,14 @@ CodeWriter* new_code_writer() {
     writer->lines = arr;
     writer->jump_counter = 0;
     writer->return_addr_counter = 0;
+    writer->current_filename = "null";
     writer->current_function_name = "null";
     return writer;
+}
+
+
+void writer_set_filename(CodeWriter *writer, char *filename) {
+    writer->current_filename = filename;
 }
 
 
@@ -490,12 +496,12 @@ void write_push_pop(CodeWriter *writer, CommandType command_type, char* segment,
             } else if (
                 (strcmp(segment, "static") == 0)
             ) {
-                char *function_name_dup = strdup(writer->current_function_name);
-                char *class_name = strtok(
-                    function_name_dup, "."
+                char *filename_dup = strdup(writer->current_filename);
+                char *stem = strtok(
+                    filename_dup, "."
                 );
-                write_push_static(writer, class_name, index);
-                free(function_name_dup);
+                write_push_static(writer, stem, index);
+                free(filename_dup);
             } else {
                 fprintf(
                     stderr,
@@ -523,12 +529,12 @@ void write_push_pop(CodeWriter *writer, CommandType command_type, char* segment,
             } else if (
                 (strcmp(segment, "static") == 0)
             ) {
-                char *function_name_dup = strdup(writer->current_function_name);
-                char *class_name = strtok(
-                    function_name_dup, "."
+                char *filename_dup = strdup(writer->current_filename);
+                char *stem = strtok(
+                    filename_dup, "."
                 );
-                write_pop_static(writer, class_name, index);
-                free(function_name_dup);
+                write_pop_static(writer, stem, index);
+                free(filename_dup);
             } else {
                 fprintf(
                     stderr,
